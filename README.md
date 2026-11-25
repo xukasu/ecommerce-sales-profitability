@@ -1,5 +1,24 @@
 ## Project Overview:
-    This project investigates the best selling items as well as the best selling category of items.
+    This project is an end to end analytics and decision support system designed to evaluate the commercial, financial, customer and operational performance of an e-commerce marketplace.
+
+    Using publicly available datasets from Olist, a Brazilian e-commerce marketplace service provider, this project investigates over 100,000 customer orders placed between 2016 and 2018 alongside seller acquisition and marketing funnel data.
+
+    This project simulates a business environment in which management seeks to better understand the drivers of sales performance, identify opportunities for sustainable growth, improve operational efficiency, and allocate resources more effectively.
+
+    By integrating transactional, customer, product, seller, payment, logistics, and marketing data, the project aims to establish a unified analytical framework that transforms fragmented raw data into reliable business intelligence and actionable recommendations.
+
+    Technical implementation encompasses data ingestion, validation, relational database management, automated data transformations, dimentsional modeling, business intelligence dashboards, machine learning, and AI-powered analytical assistance.
+
+    Ultimately, the project demonstrates how modern data analytics and engineering technologies can support evidence-based decision-making, uncover business opportunities, and improve organizational performance.
+
+## Business Objectives:
+    1.Evaluate sales and commercial performance
+    2.Assess estimated profitablility and financial performance
+    3.Understand customer behavior and improve retention
+    4.Evaluate seller performance and acquisition effectiveness
+    5.Improve operational efficiency and customer experience
+    6.Enable scalable, data-driven decision-making
+## Technology Stack
     This project will be using Python programming language for this entire project. 
     Pandas library to organize the datasets. 
     Use Scikit Learn to build ML models to analyze organized datasets. 
@@ -12,10 +31,6 @@
     LangChain to connect the different AI components
     RAG(Retrieval augmented generation) to allow the AI to gain relevant business knowledge
     Git and Github for version control and the over development of the project. 
-## Business Objectives:
-    The dataset provides the geographic and timestamp of purchases. Through understanding the relationship between items sold and the time of the item sold as well as where were the items sold to. Business owners can manage logistic and inventory according to repeated pattern. For example if "Electronics" are sold more in "San Jose" during June, then business owners have the option of keeping more of their "Electronics" products at warehouses near "San Jose" and keep more of its inventory during June to optimize inventory pressure. Potentially mark up the prices of demanded items to demanded areas of sold.
-## Technology Stack
-    Python, pandas, SQL, postgreSQL, dbt, Apache Airflow, scikit-learn, PowerBI, OpenAI API, LangChain, RAG, Git&Github
 ## Data Sources
     Kaggle, Olist Brazilian E-Commerce data sethttps://www.kaggle.com/datasets/olistbr/brazilian-ecommerce/data?select=olist_order_items_dataset.csv
 ## Project Status
