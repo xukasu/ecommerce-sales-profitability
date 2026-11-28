@@ -34,6 +34,5 @@
 ## Data Sources
     Kaggle, Olist Brazilian E-Commerce data sethttps://www.kaggle.com/datasets/olistbr/brazilian-ecommerce/data?select=olist_order_items_dataset.csv
 ## Project Status
-    Created readme.md
-    currently in initialization stage
-    data pipeline, analytical models, dashboards and AI assistant have not yet been developed
+    EDA stages completed.
+    
