@@ -203,9 +203,14 @@ def add_calendar_features(df, timestamp_column='purchase_timestamp'):
         result[column] = s.dt.to_period(freq)
     result['purchase_year'] = s.dt.year.astype('Int64')
     result['purchase_hour'] = s.dt.hour.astype('Int64')
-    result['purchase_weekday_number'] = s.dt.dayofweek.astype('Int64')
+    result['purchase_weekday_number'] = s.dt.day_of_week.astype('Int64')
     result['purchase_weekday'] = s.dt.day_name()
-    result['is_weekend'] = s.dt.dayofweek.ge(5).astype('boolean').where(s.notna())
+    result['is_weekend'] = (
+    s.dt.day_of_week
+    .ge(5)
+    .astype('boolean')
+    .where(s.notna())
+    )
     return result
 
 
@@ -307,7 +312,11 @@ def analyze_purchase_patterns(items, orders, start, end):
         frame.index.name = name
         reports[name] = frame
     days = pd.date_range(start, end - pd.Timedelta(days=1), freq='D')
-    weekday_days = pd.Series(days.dayofweek).value_counts().reindex(range(7), fill_value=0)
+    weekday_days = (
+    pd.Series(days.day_of_week)
+    .value_counts()
+    .reindex(range(7), fill_value=0)
+    )
     reports['weekday']['calendar_days_in_window'] = weekday_days
     reports['weekday']['orders_per_calendar_day'] = reports['weekday'].source_order_count / weekday_days.where(weekday_days.gt(0))
     reports['weekday_hour'] = pd.crosstab(o.purchase_weekday_number, o.purchase_hour).reindex(index=range(7), columns=range(24), fill_value=0)
@@ -565,7 +574,25 @@ def print_temporal_report(results):
                 if not isinstance(v,(pd.DataFrame,pd.Series,dict)):
                     print(f'{k}: {v}')
         else:
-            print(obj.round(2).to_string() if isinstance(obj,pd.DataFrame) else obj.to_string())
+            
+            if isinstance(obj, pd.DataFrame):
+
+                display_df = obj.copy()
+
+                float_columns = display_df.select_dtypes(
+                    include=["floating"]
+                ).columns
+
+                display_df[float_columns] = (
+                    display_df[float_columns].round(2)
+                )
+
+                print(display_df.to_string())
+
+            else:
+
+                print(obj.to_string())
+
     start,end,snapshot = results['boundaries']
     print(f'Purchase window: [{start}, {end}); RFM snapshot: {snapshot}')
     print(f'Window coverage confirmed by analyst: {results["coverage_confirmed"]}')
