@@ -54,38 +54,50 @@ Only the observed purchase months appear in the monthly views. A month with sour
 
 ## Apply and verify
 
-The migrations target PostgreSQL 17 or newer. The scripts create the schemas in order, with each migration in its own transaction. Use the PostgreSQL client connected to an empty analytics database you control. Run the fixture tests in a development database. Each suite rolls back its inserted rows. The 34 fixture assertions were executed in isolated PostgreSQL 19.0 using PGlite 0.6.1. [PostgreSQL constraints](https://www.postgresql.org/docs/17/ddl-constraints.html) · [PGlite runtime](https://pglite.dev/docs/)
+The migrations target PostgreSQL 17 or newer. Apply them in order to an empty analytics database. Each migration runs in its own transaction. Run the SQL fixture suites in a separate development database. Both suites roll back their fixture rows. The 34 fixture assertions and the full Olist load were verified on PostgreSQL 17.12. [PostgreSQL constraints](https://www.postgresql.org/docs/17/ddl-constraints.html)
 
 ```powershell
 psql -X -v ON_ERROR_STOP=1 -d olist_analytics -f warehouse/migrations/001_create_warehouse.sql
 psql -X -v ON_ERROR_STOP=1 -d olist_analytics -f warehouse/migrations/002_create_reporting_views.sql
 psql -X -v ON_ERROR_STOP=1 -d olist_analytics -f warehouse/migrations/003_create_business_metrics.sql
-psql -X -v ON_ERROR_STOP=1 -d olist_analytics -f warehouse/tests/reporting_contracts.sql
-psql -X -v ON_ERROR_STOP=1 -d olist_analytics -f warehouse/tests/business_metrics_contracts.sql
 ```
 
 ## Load and reconcile
 
-1. Export validated, normalized records from the Python integration workflow into a staging area with a batch identifier. Reject invalid business keys and precision before writing facts. Keep rejected-row counts and reasons for audit.
-2. Load dates and other dimensions first, then orders, items, payments, and order review aggregates. Use a controlled transaction and define a rerun strategy around the source keys. Derive the order coverage flags from validation evidence.
-3. Reconcile row counts, keys, and exact BRL totals before exposing a batch to reporting. Compare the warehouse window `[2017-01-01, 2018-09-01)` against the published checkpoints below. Default item totals include eligible items regardless of order status. Use the same exclusive date for the customer snapshot in this comparison.
-4. Set up separate loader and reporting roles in the target database. Give the reporting connection only the access needed for approved views and dimensions. Keep database credentials outside version control.
-
-After loading the matching source extract, run the [focused Olist reconciliation query](checks/focused_olist_reconciliation.sql). Review the `matches` column for all eleven metrics before using the loaded tables. The check is read-only and deliberately returns mismatches against an empty warehouse.
+From the repository root, install the pinned Python dependencies and point `OLIST_WAREHOUSE_DSN` at the migrated database. The example uses PostgreSQL's default TCP port. Match the host, port, database, and user to your instance. Configure a PostgreSQL password file outside the repository and use `PGPASSFILE` if it is stored at a custom path. [PostgreSQL password file](https://www.postgresql.org/docs/17/libpq-pgpass.html)
 
 ```powershell
-psql -X -v ON_ERROR_STOP=1 -d olist_analytics -f warehouse/checks/focused_olist_reconciliation.sql
+python -m pip install -r requirements.txt
+$env:OLIST_WAREHOUSE_DSN = 'host=127.0.0.1 port=5432 dbname=olist_analytics user=olist_loader'
+python -W error analysis/warehouse_loader.py --source-dir data/raw --report-dir reports/warehouse
+```
+
+The loader validates the eight CSV files used by the warehouse. It identifies the snapshot by a SHA-256 fingerprint over the source filenames and file contents, and verifies those files again after preparation. It writes dimensions, orders, items, payments, and review aggregates in one transaction using PostgreSQL `COPY`. Before committing, it checks destination counts, fact batch attribution, exact BRL totals, review totals, and the 11 focused metrics. A failed check rolls back the batch and its rows. A rerun of the same extract rechecks the existing rows without appending a batch. A different extract requires an empty migrated target. A reporting failure after commit can be retried with the same extract and a writable report directory.
+
+The full source snapshot and the focused business metrics have different coverage. The focused purchase window is `[2017-01-01, 2018-09-01)`. Eligible item totals include all recorded order statuses. The customer snapshot uses the same exclusive end date. Recheck the committed warehouse with the read-only SQL below and confirm that every `matches` value is true. [Load summary](../reports/warehouse/load_summary.json) · [Focused reconciliation results](../reports/warehouse/focused_reconciliation.csv)
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -d $env:OLIST_WAREHOUSE_DSN -f warehouse/checks/focused_olist_reconciliation.sql
 ```
 
 | Focused Olist checkpoint | Expected result after a reconciled load |
 | --- | ---: |
 | Eligible items | 112,279 |
 | Recorded merchandise | R$13,541,712.78 |
+| Delivered orders | 96,211 |
 | Eligible punctuality comparisons | 96,203 |
 | Late eligible deliveries | 6,531 |
 | Complete duration and review pairs | 95,560 |
+| Pearson correlation between duration and review score | −0.334606037060291 |
+| Observed sellers | 3,068 |
 | Sellers reaching 80% of merchandise | 541 |
 | Customers with an eligible delivered purchase | 93,104 |
 | Customers with multiple eligible purchases | 2,789 |
 
-The initial migrations define storage and reporting. The source loader, database permissions, dbt models, and dashboard connection are separate implementation steps.
+## Test the loader
+
+```powershell
+python -W error -m unittest discover -s analysis -p 'test_warehouse*.py' -b -v
+```
+
+To run the transactional test, apply all three migrations to a fresh database named `olist_warehouse_test`, set `OLIST_WAREHOUSE_TEST_DSN` to its connection settings, and rerun the command. This test deliberately triggers a reconciliation failure, checks rollback across all tables, then commits a single synthetic batch to verify rerun behavior. Use a fresh test database for each run. The SQL fixture suites can run against the empty test database before this test.

@@ -27,16 +27,17 @@ The Python analysis integrates eight Olist tables. It validates and reconciles t
 
 The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, fulfillment, seller, and customer metrics for the focused window. It decomposes the October-to-November 2017 merchandise change and tests whether the late-delivery increase remains after holding customer-state shares at baseline levels.
 
-The [warehouse model](warehouse/README.md) defines the canonical tables, dashboard-facing SQL views, and metric contracts. The migrations and SQL fixture checks pass in an isolated PostgreSQL environment. The next implementation step is to load validated Olist records into PostgreSQL and run the [focused reconciliation query](warehouse/checks/focused_olist_reconciliation.sql) against the published results. The scheduled pipeline, dashboards, scenario model, predictive workflows, and assistant are planned.
+The [PostgreSQL warehouse](warehouse/README.md) contains the validated Olist snapshot, canonical tables, SQL reporting views, and metric contracts. The transactional loader stored 99,441 orders, 112,650 items, and 103,886 payment observations in the local warehouse. All 11 comparisons against the published focused-window baseline passed. The next implementation step is to build and test the dbt analytical models. [Load summary](reports/warehouse/load_summary.json) · [Focused reconciliation](reports/warehouse/focused_reconciliation.csv)
 
 ## Repository structure
 
 | Path | Contents |
 | --- | --- |
-| [`analysis/`](analysis/) | Python entry points for data quality, integration, commercial, temporal, statistical, visualization, and comprehensive exploratory analysis. |
+| [`analysis/`](analysis/) | Python entry points for source validation, integration, analytical reporting, and warehouse loading. |
 | [`reports/visualizations/olist/`](reports/visualizations/olist/chart_index.md) | Focused Olist figures, chart data, coverage counts, and report index. |
 | [`reports/visualizations/synthetic/`](reports/visualizations/synthetic/chart_index.md) | Figures and expected outputs from synthetic validation fixtures. |
 | [`reports/eda/`](reports/eda/findings.md) | Integrated findings, metric catalog, source coverage, and customer-state sensitivity tables. |
+| [`reports/warehouse/`](reports/warehouse/load_summary.json) | Recorded warehouse row counts, exact monetary totals, and focused reconciliation results. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies. |
 | `data/raw/` | Local source CSVs. Raw inputs and generated intermediate datasets are excluded from version control. |

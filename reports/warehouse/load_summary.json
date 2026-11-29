@@ -1,0 +1,55 @@
+{
+  "batch_id": 2,
+  "source_version": "olist-sha256:67e09a9737718ebc5ad94e24c751a65cbe10da95958e2ba9fb60d1dfb27872d3",
+  "status": "loaded",
+  "table_counts": {
+    "dim_date": 774,
+    "dim_customer": 96096,
+    "dim_product": 32951,
+    "dim_seller": 3095,
+    "fact_order": 99441,
+    "fact_order_item": 112650,
+    "fact_order_payment": 103886,
+    "fact_order_review": 98673
+  },
+  "financial_totals_brl": {
+    "recorded_merchandise": "13591643.70",
+    "recorded_freight": "2251909.54",
+    "recorded_payments": "16008872.12"
+  },
+  "review_totals": {
+    "review_observation_count": 99224,
+    "valid_review_count": 99224,
+    "review_score_sum": 405471,
+    "orders_with_review_identity_issue": 1412
+  },
+  "exclusions": {
+    "item_redundant_rows": 0,
+    "item_quarantined_rows": 0,
+    "product_placeholder_rows": 0,
+    "seller_placeholder_rows": 0,
+    "orders_reference_redundant_rows": 0,
+    "customers_reference_redundant_rows": 0,
+    "products_reference_redundant_rows": 0,
+    "sellers_reference_redundant_rows": 0,
+    "translations_reference_redundant_rows": 0,
+    "timestamp_failed_order_purchase_timestamp": 0,
+    "timestamp_failed_order_approved_at": 0,
+    "timestamp_failed_order_delivered_carrier_date": 0,
+    "timestamp_failed_order_delivered_customer_date": 0,
+    "timestamp_failed_order_estimated_delivery_date": 0,
+    "payment_redundant_rows": 0,
+    "payment_quarantined_rows": 0,
+    "payment_orphaned_rows": 0,
+    "payment_unusable_amount_rows": 0,
+    "payment_unavailable_installment_rows": 0,
+    "review_redundant_rows": 0,
+    "review_quarantined_rows": 0,
+    "review_orphaned_rows": 0,
+    "review_unusable_score_rows": 0
+  },
+  "focused_reconciliation": {
+    "passed": 11,
+    "total": 11
+  }
+}

@@ -1,0 +1,12 @@
+metric,actual,expected,matches
+eligible_items,112279,112279,True
+recorded_merchandise_brl,13541712.78,13541712.78,True
+delivered_orders,96211,96211,True
+punctuality_eligible_orders,96203,96203,True
+late_orders,6531,6531,True
+complete_duration_review_pairs,95560,95560,True
+duration_review_pearson,-0.334606037060291,-0.33460603706029124,True
+observed_sellers,3068,3068,True
+sellers_reaching_80_percent,541,541,True
+eligible_customers,93104,93104,True
+repeat_customers,2789,2789,True
