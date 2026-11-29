@@ -204,7 +204,7 @@ def financial_match(
 
 
 # ============================================================
-# TASK 1: ANALYTICAL INPUT VALIDATION
+# ANALYTICAL INPUT VALIDATION
 # ============================================================
 
 def validate_analytical_input(
@@ -324,8 +324,7 @@ def validate_analytical_input(
                 f"Negative monetary values in {column}."
             )
 
-    # Source IDs are optional in isolated aggregation tests.
-    # The Lesson 3.5 workflow supplies them for actual data.
+    # Source IDs are optional for standalone aggregation. The order-item cleaner provides them.
     if "source_row_id" in df.columns:
 
         source_ids = df["source_row_id"]
@@ -361,7 +360,7 @@ def prepare_analytical_population() -> pd.DataFrame:
     if not source_reconciliation["all_passed"]:
 
         raise ValueError(
-            "Lesson 3.5 source reconciliation failed."
+            "Order-item source reconciliation failed."
         )
 
     validate_analytical_input(clean_df)
@@ -389,7 +388,7 @@ def prepare_analytical_population() -> pd.DataFrame:
 
 
 # ============================================================
-# TASK 2: MARKETPLACE-LEVEL KPIs
+# MARKETPLACE-LEVEL KPIs
 # ============================================================
 
 def calculate_marketplace_kpis(
@@ -521,7 +520,7 @@ def print_marketplace_kpis(
 
 
 # ============================================================
-# TASK 3: SELLER PERFORMANCE
+# SELLER PERFORMANCE
 # ============================================================
 
 def aggregate_seller_performance(
@@ -653,7 +652,7 @@ def rank_seller_freight_ratios(
 
 
 # ============================================================
-# TASK 4: PRODUCT PERFORMANCE
+# PRODUCT PERFORMANCE
 # ============================================================
 
 def aggregate_product_performance(
@@ -737,7 +736,7 @@ def rank_products_by_volume(
 
 
 # ============================================================
-# TASK 5: ORDER-LEVEL ANALYSIS
+# ORDER-LEVEL ANALYSIS
 # ============================================================
 
 def aggregate_orders(
@@ -843,7 +842,7 @@ def analyze_order_relationships(
 
 
 # ============================================================
-# TASK 6: PRICE SEGMENT ANALYSIS
+# PRICE SEGMENT ANALYSIS
 # ============================================================
 
 def add_price_categories(
@@ -958,7 +957,7 @@ def build_item_mix(
 
 
 # ============================================================
-# TASK 7: SELLER CONCENTRATION
+# SELLER CONCENTRATION
 # ============================================================
 
 def analyze_seller_concentration(
@@ -1106,7 +1105,7 @@ def analyze_seller_concentration(
 
 
 # ============================================================
-# TASK 8: GROUP-LEVEL BENCHMARKS
+# GROUP-LEVEL BENCHMARKS
 # ============================================================
 
 def add_seller_benchmarks(
@@ -1155,7 +1154,7 @@ def add_seller_benchmarks(
 
 
 # ============================================================
-# TASK 9: AGGREGATION RECONCILIATION
+# AGGREGATION RECONCILIATION
 # ============================================================
 
 def reconcile_summary_groups(
@@ -1773,7 +1772,7 @@ def print_reconciliation(
 
 
 # ============================================================
-# TASK 10A: BUSINESS REPORTING
+# BUSINESS REPORTING
 # ============================================================
 
 def print_seller_report(
@@ -2180,8 +2179,7 @@ def print_business_findings(
             "are not generally additive."
         ),
         (
-            "The freight-ranking eligibility threshold "
-            "is an educational screening policy."
+            "Freight rankings apply the configured minimum item count."
         ),
         (
             "Descriptive rankings do not establish "
@@ -2289,7 +2287,7 @@ def build_analysis(
 
 
 # ============================================================
-# TASK 10B: AUTOMATED TESTING
+# AUTOMATED TESTING
 # ============================================================
 
 def build_test_dataset() -> pd.DataFrame:
@@ -2359,18 +2357,14 @@ def run_aggregation_tests() -> None:
     segments = results["price_segment_summary"]
     concentration = results["concentration_metrics"]
 
-    # --------------------------------------------------------
-    # TEST 1: Marketplace counts
-    # --------------------------------------------------------
+    # Marketplace counts.
 
     assert kpis["item_count"] == 8
     assert kpis["distinct_orders"] == 7
     assert kpis["distinct_sellers"] == 3
     assert kpis["distinct_products"] == 5
 
-    # --------------------------------------------------------
-    # TEST 2: Marketplace financial metrics
-    # --------------------------------------------------------
+    # Marketplace financial metrics.
 
     assert financial_match(
         kpis["merchandise_value"],
@@ -2404,9 +2398,7 @@ def run_aggregation_tests() -> None:
         abs_tol=PERCENTAGE_TOLERANCE,
     )
 
-    # --------------------------------------------------------
-    # TEST 3: Seller-level aggregation
-    # --------------------------------------------------------
+    # Seller-level aggregation.
 
     assert len(sellers) == 3
 
@@ -2428,9 +2420,7 @@ def run_aggregation_tests() -> None:
 
     assert sellers.iloc[0]["seller_id"] == "S001"
 
-    # --------------------------------------------------------
-    # TEST 4: Product rankings
-    # --------------------------------------------------------
+    # Product rankings.
 
     assert len(products) == 5
 
@@ -2444,9 +2434,7 @@ def run_aggregation_tests() -> None:
         "product_id"
     ] == "P003"
 
-    # --------------------------------------------------------
-    # TEST 5: Order and seller-order granularity
-    # --------------------------------------------------------
+    # Order and seller-order granularity.
 
     assert len(orders) == 7
 
@@ -2458,9 +2446,7 @@ def run_aggregation_tests() -> None:
 
     assert sellers["distinct_orders"].sum() == 8
 
-    # --------------------------------------------------------
-    # TEST 6: Price-segment aggregation
-    # --------------------------------------------------------
+    # Price-segment aggregation.
 
     segment_lookup = segments.set_index(
         "price_category"
@@ -2494,9 +2480,7 @@ def run_aggregation_tests() -> None:
         ]
     )
 
-    # --------------------------------------------------------
-    # TEST 7: Seller concentration
-    # --------------------------------------------------------
+    # Seller concentration.
 
     assert isclose(
         concentration["top_1_share_pct"],
@@ -2514,9 +2498,7 @@ def run_aggregation_tests() -> None:
         100.0,
     )
 
-    # --------------------------------------------------------
-    # TEST 8: Freight-ranking eligibility
-    # --------------------------------------------------------
+    # Freight-ranking eligibility.
 
     assert results["freight_ranking"].empty
 
@@ -2531,9 +2513,7 @@ def run_aggregation_tests() -> None:
         "seller_id"
     ] == "S003"
 
-    # --------------------------------------------------------
-    # TEST 9: Benchmark transformation
-    # --------------------------------------------------------
+    # Benchmark transformation.
 
     benchmark_df = results["benchmark_df"]
 
@@ -2550,24 +2530,18 @@ def run_aggregation_tests() -> None:
         62.5,
     )
 
-    # --------------------------------------------------------
-    # TEST 10: Complete analytical reconciliation
-    # --------------------------------------------------------
+    # Complete analytical reconciliation.
 
     assert results["reconciliation"]["all_passed"]
 
-    # --------------------------------------------------------
-    # TEST 11: Original DataFrame remains unchanged
-    # --------------------------------------------------------
+    # Original DataFrame remains unchanged.
 
     pd.testing.assert_frame_equal(
         test_df,
         original_snapshot,
     )
 
-    # --------------------------------------------------------
-    # TEST 12: Zero-merchandise-value population
-    # --------------------------------------------------------
+    # Zero-merchandise-value population.
 
     zero_df = test_df.copy()
 
@@ -2606,9 +2580,7 @@ def run_aggregation_tests() -> None:
         "reconciliation"
     ]["all_passed"]
 
-    # --------------------------------------------------------
-    # TEST 13: Tied seller rankings
-    # --------------------------------------------------------
+    # Tied seller rankings.
 
     tie_df = test_df.copy()
 
@@ -2641,9 +2613,7 @@ def run_aggregation_tests() -> None:
         2,
     ]
 
-    # --------------------------------------------------------
-    # TEST 14: Price category boundaries
-    # --------------------------------------------------------
+    # Price category boundaries.
 
     boundaries = pd.DataFrame({
         "price": [
@@ -2673,9 +2643,7 @@ def run_aggregation_tests() -> None:
         "Premium",
     ]
 
-    # --------------------------------------------------------
-    # TEST 15: Invalid input rejection
-    # --------------------------------------------------------
+    # Invalid input rejection.
 
     expect_invalid_input(
         test_df.iloc[0:0].copy()
@@ -2732,9 +2700,7 @@ def run_aggregation_tests() -> None:
 
     expect_invalid_input(infinite_freight)
 
-    # --------------------------------------------------------
-    # TEST 16: Detect offsetting group-level errors
-    # --------------------------------------------------------
+    # Detect offsetting group-level errors.
 
     incorrect_sellers = sellers.copy()
 
@@ -2758,9 +2724,7 @@ def run_aggregation_tests() -> None:
     # Individual seller amounts do not match.
     assert not group_checks["group_merchandise"]
 
-    # --------------------------------------------------------
-    # TEST 17: Exact 80% concentration boundary
-    # --------------------------------------------------------
+    # Exact 80% concentration boundary.
 
     threshold_example = pd.DataFrame({
         "seller_id": ["A", "B", "C"],

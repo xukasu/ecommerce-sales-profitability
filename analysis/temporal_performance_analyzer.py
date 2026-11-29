@@ -1,7 +1,7 @@
-"""Lesson 3.8: auditable historical commercial, delivery and customer analytics.
+"""Analyze historical merchandise, delivery, and customer activity.
 
-Run --test without raw CSVs or preceding modules. Production mode imports
-Lessons 3.6/3.7 locally. All timestamps follow the source's naive clock.
+Source timestamps use the local clock and have no timezone offset.
+Pass --test to run regression checks without source CSV files.
 """
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ def boundary(value):
     return result
 
 
-# TASK 1: Integration and observation configuration
+# Integration and observation configuration
 
 def load_integrated_data():
     from dataset_integration_analyzer import load_all_datasets, prepare_order_items, build_analysis
@@ -96,7 +96,7 @@ def load_integrated_data():
     clean, redundant, quarantined = prepare_order_items(datasets['order_items'])
     results = build_analysis(datasets, clean, redundant, quarantined, item_aggregator=aggregate_orders)
     if not results['reconciliation']['all_passed']:
-        raise ValueError('Required Lesson 3.7 reconciliation failed')
+        raise ValueError('Integrated source reconciliation failed')
     return results['integrated_items'], results['integrated_orders']
 
 
@@ -136,7 +136,7 @@ def resolve_boundaries(orders, start=None, end=None, snapshot=None, confirmed=Fa
     return start, end, snapshot
 
 
-# TASK 2: Timestamp conversion and safe attachment
+# Timestamp conversion and safe attachment
 
 def convert_order_timestamps(orders):
     require(orders, list(ORDER_TIMESTAMP_COLUMNS))
@@ -160,11 +160,7 @@ def convert_order_timestamps(orders):
 
 
 def attach_purchase_timestamps(items, orders):
-    """Local, grain-preserving equivalent of Lesson 3.7 audited_left_join.
-
-    Avoids importing a prior script during tests; never calls map().all()
-    on empty string arrays. The order lookup is authoritative.
-    """
+    """Attach order timestamps without changing the order-item grain."""
     key_check(orders, ['order_id'])
     key_check(items, ['source_row_id'])
     right = orders[['order_id', 'purchase_timestamp', 'order_status']].rename(columns={'order_status': 'temporal_order_status'})
@@ -179,7 +175,7 @@ def attach_purchase_timestamps(items, orders):
     return result, audit
 
 
-# TASK 3: Chronology and calendar dimensions
+# Chronology and calendar dimensions
 
 def create_chronology_flags(orders):
     result = orders.copy()
@@ -214,7 +210,7 @@ def add_calendar_features(df, timestamp_column='purchase_timestamp'):
     return result
 
 
-# TASK 4: Financial attribution and calendar reports
+# Financial attribution and calendar reports
 
 def financial_attribution(items, start, end, delivered_only=False):
     base = items.loc[items['temporal_order_status'].eq('delivered').fillna(False)] if delivered_only else items
@@ -257,7 +253,7 @@ def aggregate_temporal_performance(items, orders, frequency, observation_start, 
     base = items.loc[items.temporal_order_status.eq('delivered').fillna(False)] if delivered_only else items
     unknown_status_exists = text_values(items.temporal_order_status).isna().any()
     result['purchase_attribution_complete'] = not bool(base.purchase_timestamp.isna().any() or (delivered_only and unknown_status_exists))
-    # A zero is a subtotal of dated eligible observations, NOT evidence of no real sales.
+    # A subtotal of zero reflects dated eligible items only. Coverage is tracked separately.
     for col in ['merchandise_value', 'freight_charges']:
         result[col] = result[col].fillna(0.0)
     for col in ['item_count', 'represented_orders', 'source_order_count', 'distinct_known_customers']:
@@ -270,7 +266,7 @@ def aggregate_temporal_performance(items, orders, frequency, observation_start, 
     return result.reset_index()
 
 
-# TASK 5: Growth and purchase patterns
+# Growth and purchase patterns
 
 def add_growth_metrics(monthly_summary):
     result = monthly_summary.sort_values('period').reset_index(drop=True).copy()
@@ -323,7 +319,7 @@ def analyze_purchase_patterns(items, orders, start, end):
     return reports
 
 
-# TASK 6: Operational analytics
+# Operational analytics
 
 def valid_interval(start, end, divisor):
     return ((end - start).dt.total_seconds() / divisor).where(start.notna() & end.notna() & end.ge(start))
@@ -379,7 +375,7 @@ def summarize_delivery_performance(orders):
             'undated_orders': int(orders.purchase_timestamp.isna().sum())}
 
 
-# TASK 7: Satisfaction
+# Satisfaction
 
 def analyze_delivery_satisfaction(orders):
     base = orders.loc[delivered(orders)].copy()
@@ -399,7 +395,7 @@ def analyze_delivery_satisfaction(orders):
         'excluding_identity_issues': summarize(base.loc[~base.review_identity_issue.astype('boolean').fillna(True)], 'punctuality_group', labels)}
 
 
-# TASK 8: RFM
+# RFM
 
 def customer_population(orders, start, end):
     known = text_values(orders.customer_unique_id)
@@ -433,7 +429,7 @@ def build_customer_rfm(orders, snapshot_date, observation_start=None):
     return rfm, audit
 
 
-# TASK 9: Cohorts
+# Cohorts
 
 def build_retention_cohorts(orders, observation_start, observation_end, *, coverage_confirmed=False):
     start, end = boundary(observation_start), boundary(observation_end)
@@ -478,7 +474,7 @@ def build_retention_cohorts(orders, observation_start, observation_end, *, cover
             'eligible_orders': len(pop), 'eligible_customers': int(sizes.sum())}}
 
 
-# TASK 10: Independent reconciliation
+# Independent reconciliation
 
 def reconcile_temporal_analysis(source_items, temporal_items, source_orders, temporal_orders, reports):
     start, end, snapshot = reports['boundaries']
@@ -489,7 +485,9 @@ def reconcile_temporal_analysis(source_items, temporal_items, source_orders, tem
             checks[f'{label}_source_preserved'] = True
         except (ValueError, AssertionError, KeyError):
             checks[f'{label}_source_preserved'] = False
-    expected_dates = temporal_items.order_id.map(temporal_orders.set_index('order_id').purchase_timestamp)
+    # Preserve the timestamp dtype even when the order lookup is empty.
+    date_lookup = temporal_orders.set_index('order_id').purchase_timestamp
+    expected_dates = date_lookup.reindex(temporal_items.order_id).set_axis(temporal_items.index)
     checks['item_date_attachment'] = bool((expected_dates.eq(temporal_items.purchase_timestamp) | (expected_dates.isna() & temporal_items.purchase_timestamp.isna())).all())
     for label, only in [('all', False), ('delivered', True)]:
         base = temporal_items.loc[temporal_items.temporal_order_status.eq('delivered').fillna(False)] if only else temporal_items
@@ -619,7 +617,7 @@ def print_temporal_report(results):
     print('Operational outcomes may occur after purchase window end. Missing dates and review selection can bias KPIs.')
 
 
-# TASK 10: Controlled tests (no source files required)
+# Controlled tests (no source files required)
 
 def build_test_datasets():
     def ts(day, hour='10:00:00'):

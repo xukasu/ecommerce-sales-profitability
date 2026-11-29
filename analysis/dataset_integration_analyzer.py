@@ -234,11 +234,11 @@ def print_table(
 
 
 # ============================================================
-# TASK 1: DATASET INGESTION AND PREPARATION
+# DATASET INGESTION AND PREPARATION
 # ============================================================
 
 def load_all_datasets() -> dict[str, pd.DataFrame]:
-    """Load the eight source datasets using Lesson 3.5."""
+    """Load the required source datasets through the shared CSV loader."""
 
     # Import here so controlled tests do not need raw CSV files.
     from data_quality_analyzer import load_dataset
@@ -252,7 +252,7 @@ def load_all_datasets() -> dict[str, pd.DataFrame]:
 def prepare_order_items(
     raw_items: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Run the preceding cleaning and reconciliation workflow."""
+    """Clean order items and verify reconciliation against the source records."""
 
     from data_quality_analyzer import (
         clean_order_items,
@@ -276,7 +276,7 @@ def prepare_order_items(
 
     if not reconciliation["all_passed"]:
         raise ValueError(
-            "Lesson 3.5 source reconciliation failed."
+            "Order-item source reconciliation failed."
         )
 
     validate_analytical_input(clean)
@@ -337,7 +337,7 @@ def validate_item_population(df: pd.DataFrame) -> None:
 
 
 # ============================================================
-# TASK 2: REFERENCE VALIDATION
+# REFERENCE VALIDATION
 # ============================================================
 
 def validate_lookup_key(
@@ -602,7 +602,7 @@ def build_relationship_audit(
 
 
 # ============================================================
-# TASK 3: REUSABLE AUDITED LEFT JOIN
+# REUSABLE AUDITED LEFT JOIN
 # ============================================================
 
 def assert_source_preserved(
@@ -852,7 +852,7 @@ def audited_left_join(
 
 
 # ============================================================
-# TASK 4: ITEM-LEVEL INTEGRATION
+# ITEM-LEVEL INTEGRATION
 # ============================================================
 
 def add_reporting_category(
@@ -1035,7 +1035,7 @@ def parse_nonnegative_amounts(
 
 
 # ============================================================
-# TASK 5: PAYMENT AGGREGATION
+# PAYMENT AGGREGATION
 # ============================================================
 
 def aggregate_payments(
@@ -1274,7 +1274,7 @@ def aggregate_payments(
 
 
 # ============================================================
-# TASK 6: REVIEW AGGREGATION
+# REVIEW AGGREGATION
 # ============================================================
 
 def aggregate_reviews(
@@ -1430,7 +1430,7 @@ def aggregate_reviews(
 
 
 # ============================================================
-# TASK 7: ORDER-LEVEL INTEGRATION
+# ORDER-LEVEL INTEGRATION
 # ============================================================
 
 def summarize_item_orders(
@@ -1538,8 +1538,7 @@ def build_integrated_orders(
 
     audits.append(audit)
 
-    # Production can inject Lesson 3.6 aggregate_orders().
-    # The local equivalent supports independent test fixtures.
+    # Use the supplied order aggregator when available, with a local fallback.
     aggregator = (
         item_aggregator or summarize_item_orders
     )
@@ -1690,7 +1689,7 @@ def build_integrated_orders(
     return result, pd.DataFrame(audits)
 
 # ============================================================
-# TASK 8: INTEGRATED BUSINESS ANALYTICS
+# INTEGRATED BUSINESS ANALYTICS
 # ============================================================
 
 def aggregate_commercial_dimension(
@@ -2206,7 +2205,7 @@ def build_business_reports(
 
 
 # ============================================================
-# TASK 9: INTEGRATION RECONCILIATION
+# INTEGRATION RECONCILIATION
 # ============================================================
 
 def source_preservation_check(
@@ -2904,7 +2903,7 @@ def build_analysis(
 
 
 # ============================================================
-# TASK 10A: PROFESSIONAL REPORTING
+# BUSINESS REPORTING
 # ============================================================
 
 def print_metrics(metrics: dict) -> None:
@@ -3221,7 +3220,7 @@ def print_integration_report(results: dict) -> None:
 
 
 # ============================================================
-# TASK 10B: CONTROLLED TEST DATA
+# CONTROLLED TEST DATA
 # ============================================================
 
 def build_test_datasets() -> dict[str, pd.DataFrame]:
@@ -3364,7 +3363,7 @@ def expect_failure(function, *args, **kwargs) -> None:
 
 
 # ============================================================
-# TASK 10C: AUTOMATED INTEGRATION TESTS
+# AUTOMATED INTEGRATION TESTS
 # ============================================================
 
 def run_integration_tests() -> None:
@@ -3386,9 +3385,7 @@ def run_integration_tests() -> None:
 
     reports = results["reports"]
 
-    # --------------------------------------------------------
-    # TEST 1: Item population and financial preservation
-    # --------------------------------------------------------
+    # Item population and financial preservation.
 
     assert len(items) == 4
     assert items["source_row_id"].is_unique
@@ -3407,9 +3404,7 @@ def run_integration_tests() -> None:
         100,
     )
 
-    # --------------------------------------------------------
-    # TEST 2: Product join coverage
-    # --------------------------------------------------------
+    # Product join coverage.
 
     product_audit = (
         results["item_join_audit"]
@@ -3435,9 +3430,7 @@ def run_integration_tests() -> None:
         60.0,
     )
 
-    # --------------------------------------------------------
-    # TEST 3: Product category values
-    # --------------------------------------------------------
+    # Product category values.
 
     categories = reports["categories"].set_index(
         "reporting_category"
@@ -3455,9 +3448,7 @@ def run_integration_tests() -> None:
         UNKNOWN_CATEGORY, "merchandise_value"
     ] == 400
 
-    # --------------------------------------------------------
-    # TEST 4: Full order population and missing subtotals
-    # --------------------------------------------------------
+    # Full order population and missing subtotals.
 
     assert len(orders) == 4
 
@@ -3479,9 +3470,7 @@ def run_integration_tests() -> None:
         ]
     )
 
-    # --------------------------------------------------------
-    # TEST 5: Payment pre-aggregation
-    # --------------------------------------------------------
+    # Payment pre-aggregation.
 
     assert financial_match(
         orders["recorded_payment_subtotal"].sum(),
@@ -3511,9 +3500,7 @@ def run_integration_tests() -> None:
         "orders_with_material_difference"
     ] == 0
 
-    # --------------------------------------------------------
-    # TEST 6: Review pre-aggregation
-    # --------------------------------------------------------
+    # Review pre-aggregation.
 
     assert order_lookup.loc[
         "A001", "review_observation_count"
@@ -3550,9 +3537,7 @@ def run_integration_tests() -> None:
         3.0,
     )
 
-    # --------------------------------------------------------
-    # TEST 7: Delivered-order analysis
-    # --------------------------------------------------------
+    # Delivered-order analysis.
 
     assert financial_match(
         reports["order_status"][
@@ -3565,9 +3550,7 @@ def run_integration_tests() -> None:
         "delivered_order_count"
     ] == 2
 
-    # --------------------------------------------------------
-    # TEST 8: Correct customer identity
-    # --------------------------------------------------------
+    # Correct customer identity.
 
     assert reports["all_order_customers"][
         "distinct_customers"
@@ -3584,9 +3567,7 @@ def run_integration_tests() -> None:
         100.0,
     )
 
-    # --------------------------------------------------------
-    # TEST 9: Conflicting reference key rejection
-    # --------------------------------------------------------
+    # Conflicting reference key rejection.
 
     bad = build_test_datasets()
 
@@ -3606,9 +3587,7 @@ def run_integration_tests() -> None:
         bad,
     )
 
-    # --------------------------------------------------------
-    # TEST 10: Missing right-side lookup key rejection
-    # --------------------------------------------------------
+    # Missing right-side lookup key rejection.
 
     bad = build_test_datasets()
 
@@ -3619,9 +3598,7 @@ def run_integration_tests() -> None:
         bad,
     )
 
-    # --------------------------------------------------------
-    # TEST 11: Exact redundant reference record
-    # --------------------------------------------------------
+    # Exact redundant reference record.
 
     redundant_reference = build_test_datasets()
 
@@ -3641,9 +3618,7 @@ def run_integration_tests() -> None:
         redundant_result["reference_redundant"]["products"]
     ) == 1
 
-    # --------------------------------------------------------
-    # TEST 12: Missing optional product category
-    # --------------------------------------------------------
+    # Missing optional product category.
 
     missing_category = build_test_datasets()
 
@@ -3671,9 +3646,7 @@ def run_integration_tests() -> None:
         "reporting_category"
     ].eq(UNKNOWN_CATEGORY).all()
 
-    # --------------------------------------------------------
-    # TEST 13: Portuguese category fallback
-    # --------------------------------------------------------
+    # Portuguese category fallback.
 
     untranslated = build_test_datasets()
 
@@ -3699,9 +3672,7 @@ def run_integration_tests() -> None:
         "category_translation_status"
     ].eq("portuguese_fallback").all()
 
-    # --------------------------------------------------------
-    # TEST 14: Partial item coverage
-    # --------------------------------------------------------
+    # Partial item coverage.
 
     quarantined = pd.DataFrame({
         "order_id": ["A001"],
@@ -3729,9 +3700,7 @@ def run_integration_tests() -> None:
         "payment_differences"
     ]["comparable_orders"] == 1
 
-    # --------------------------------------------------------
-    # TEST 15: Orphan payment observation
-    # --------------------------------------------------------
+    # Orphan payment observation.
 
     orphan_payment = build_test_datasets()
 
@@ -3759,9 +3728,7 @@ def run_integration_tests() -> None:
         90,
     )
 
-    # --------------------------------------------------------
-    # TEST 16: Conflicting payment business key
-    # --------------------------------------------------------
+    # Conflicting payment business key.
 
     conflicting_payment = datasets["payments"].copy()
 
@@ -3803,9 +3770,7 @@ def run_integration_tests() -> None:
         payment_result
     )
 
-    # --------------------------------------------------------
-    # TEST 17: All-missing payment amounts
-    # --------------------------------------------------------
+    # All-missing payment amounts.
 
     missing_amount = build_test_datasets()
 
@@ -3827,9 +3792,7 @@ def run_integration_tests() -> None:
         "payment_coverage_complete"
     ].any()
 
-    # --------------------------------------------------------
-    # TEST 18: Overlapping non-key columns
-    # --------------------------------------------------------
+    # Overlapping non-key columns.
 
     left = pd.DataFrame({
         "id": ["A"],
@@ -3852,9 +3815,7 @@ def run_integration_tests() -> None:
         additive_columns=["price"],
     )
 
-    # --------------------------------------------------------
-    # TEST 19: Original source inputs remain unchanged
-    # --------------------------------------------------------
+    # Original source inputs remain unchanged.
 
     for name, original in snapshots.items():
 
@@ -3863,9 +3824,7 @@ def run_integration_tests() -> None:
             datasets[name],
         )
 
-    # --------------------------------------------------------
-    # TEST 20: Detect offsetting order-level allocation errors
-    # --------------------------------------------------------
+    # Detect offsetting order-level allocation errors.
 
     incorrect_orders = orders.copy()
 
@@ -3898,9 +3857,7 @@ def run_integration_tests() -> None:
         tolerance=FINANCIAL_TOLERANCE,
     )
 
-    # --------------------------------------------------------
-    # TEST 21: Orphan order-item observation
-    # --------------------------------------------------------
+    # Orphan order-item observation.
 
     orphan_item = build_test_datasets()
 
@@ -3939,9 +3896,7 @@ def run_integration_tests() -> None:
         50,
     )
 
-    # --------------------------------------------------------
-    # TEST 22: Orphan review observation
-    # --------------------------------------------------------
+    # Orphan review observation.
 
     orphan_review = build_test_datasets()
 

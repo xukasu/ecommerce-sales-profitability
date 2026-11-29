@@ -235,7 +235,7 @@ def count_conversion_failures(
 
 
 # ============================================================
-# TASK 1: DATA INGESTION
+# DATA INGESTION
 # ============================================================
 
 def load_dataset(filename: str) -> pd.DataFrame:
@@ -295,7 +295,7 @@ def print_dataset_inventory(
 
 
 # ============================================================
-# TASK 2: MISSING-VALUE PROFILING
+# MISSING-VALUE PROFILING
 # ============================================================
 
 def profile_missing_values(
@@ -367,7 +367,7 @@ def print_missing_profile(
 
 
 # ============================================================
-# TASK 3A: ORDER MISSINGNESS
+# ORDER MISSINGNESS
 # ============================================================
 
 def analyze_order_missingness(
@@ -472,7 +472,7 @@ def analyze_order_missingness(
 
 
 # ============================================================
-# TASK 3B: PRODUCT MISSINGNESS
+# PRODUCT MISSINGNESS
 # ============================================================
 
 def analyze_product_missingness(
@@ -607,7 +607,7 @@ def analyze_product_missingness(
 
 
 # ============================================================
-# TASK 3C: REVIEW MISSINGNESS
+# REVIEW MISSINGNESS
 # ============================================================
 
 def analyze_review_missingness(
@@ -720,7 +720,7 @@ def analyze_review_missingness(
 
 
 # ============================================================
-# TASK 4: EXACT DUPLICATE ANALYSIS
+# EXACT DUPLICATE ANALYSIS
 # ============================================================
 
 def profile_exact_duplicates(
@@ -865,7 +865,7 @@ def convert_order_items(
 
 
 # ============================================================
-# TASK 5: CANDIDATE KEY VALIDATION
+# CANDIDATE KEY VALIDATION
 # ============================================================
 
 def invalid_key_mask(
@@ -1037,7 +1037,7 @@ def complete_duplicate_key_mask(
 
 
 # ============================================================
-# TASK 6: BUSINESS QUALITY FLAGS
+# BUSINESS QUALITY FLAGS
 # ============================================================
 
 def invalid_monetary_mask(
@@ -1113,7 +1113,7 @@ def create_quality_flags(
 
 
 # ============================================================
-# TASK 7: CLEANING AND QUARANTINE
+# CLEANING AND QUARANTINE
 # ============================================================
 
 def clean_order_items(
@@ -1230,7 +1230,7 @@ def clean_order_items(
 
 
 # ============================================================
-# TASK 8: FINANCIAL AND RECORD RECONCILIATION
+# FINANCIAL AND RECORD RECONCILIATION
 # ============================================================
 
 def monetary_profile(
@@ -1486,7 +1486,7 @@ def reconcile_cleaning(
 
 
 # ============================================================
-# TASK 9: FINAL DATA QUALITY REPORT
+# FINAL DATA QUALITY REPORT
 # ============================================================
 
 def print_cleaning_results(
@@ -1777,7 +1777,7 @@ def print_quality_summary(
 
 
 # ============================================================
-# TASK 10: AUTOMATED TESTING
+# AUTOMATED TESTING
 # ============================================================
 
 def build_test_dataset() -> pd.DataFrame:
@@ -1825,7 +1825,7 @@ def run_quality_tests() -> None:
 
     original_snapshot = test_df.copy(deep=True)
 
-    # Test 1: Missing-value profiling.
+    # Missing-value profiling.
     missing_report = profile_missing_values(
         test_df
     )
@@ -1834,7 +1834,7 @@ def run_quality_tests() -> None:
         "price", "missing_count"
     ] == 1
 
-    # Test 2: Exact duplicate detection.
+    # Exact duplicate detection.
     duplicate_report = profile_exact_duplicates(
         test_df
     )
@@ -1851,7 +1851,7 @@ def run_quality_tests() -> None:
         "exact_duplicate_groups"
     ] == 1
 
-    # Test 3: Candidate-key validation.
+    # Candidate-key validation.
     key_report = profile_candidate_key(
         test_df,
         CANDIDATE_KEYS["order_items"],
@@ -1869,7 +1869,7 @@ def run_quality_tests() -> None:
         "candidate_key_valid"
     ]
 
-    # Test 4: Cleaning population counts.
+    # Cleaning population counts.
     clean_df, redundant_df, quarantined_df = (
         clean_order_items(test_df)
     )
@@ -1878,7 +1878,7 @@ def run_quality_tests() -> None:
     assert len(redundant_df) == 1
     assert len(quarantined_df) == 4
 
-    # Test 5: Exact source-row classification.
+    # Exact source-row classification.
     assert set(
         clean_df[SOURCE_ROW_COLUMN]
     ) == {0, 1, 7}
@@ -1891,7 +1891,7 @@ def run_quality_tests() -> None:
         quarantined_df[SOURCE_ROW_COLUMN]
     ) == {3, 4, 5, 6}
 
-    # Test 6: Observed financial values.
+    # Observed financial values.
     expected_subtotals = {
         "original": (test_df, 970.0, 100.0),
         "clean": (clean_df, 350.0, 35.0),
@@ -1928,7 +1928,7 @@ def run_quality_tests() -> None:
             abs_tol=FINANCIAL_TOLERANCE,
         ), f"{name}: freight subtotal mismatch"
 
-    # Test 7: Complete reconciliation.
+    # Complete reconciliation.
     reconciliation = reconcile_cleaning(
         test_df,
         clean_df,
@@ -1938,13 +1938,13 @@ def run_quality_tests() -> None:
 
     assert reconciliation["all_passed"]
 
-    # Test 8: The original DataFrame was not modified.
+    # The original DataFrame was not modified.
     pd.testing.assert_frame_equal(
         test_df,
         original_snapshot,
     )
 
-    # Test 9: Empty and unknown monetary populations.
+    # Empty and unknown monetary populations.
     empty_series = pd.Series(
         [],
         dtype="Float64",
@@ -1963,7 +1963,7 @@ def run_quality_tests() -> None:
         unknown_series
     ) is None
 
-    # Test 10: Equivalent integer representations.
+    # Equivalent integer representations.
     integer_variants = pd.Series(
         ["1", "1.0", "2.5", "invalid", "-3", "0"],
         dtype="string",
@@ -1980,7 +1980,7 @@ def run_quality_tests() -> None:
     assert converted.iloc[4] == -3
     assert converted.iloc[5] == 0
 
-    # Test 11: Conflicts revealed after type normalization.
+    # Conflicts revealed after type normalization.
     normalized_conflict = (
         test_df.iloc[[0, 0]]
         .reset_index(drop=True)
@@ -1999,7 +1999,7 @@ def run_quality_tests() -> None:
     assert len(redundant) == 0
     assert len(quarantined) == 2
 
-    # Test 12: Nonblocking warnings remain in clean data.
+    # Nonblocking warnings remain in clean data.
     warning_test = test_df.iloc[[0]].copy()
 
     warning_test.loc[:, "shipping_limit_date"] = "invalid"
@@ -2037,12 +2037,10 @@ def main() -> None:
     print("OLIST E-COMMERCE DATA QUALITY ANALYSIS")
     print("=" * 70)
 
-    # Task 1: Load datasets.
     datasets = load_all_datasets()
 
     print_dataset_inventory(datasets)
 
-    # Task 2: Profile missing values.
     print_section("2. MISSING-VALUE PROFILES")
 
     for name, df in datasets.items():
@@ -2052,7 +2050,7 @@ def main() -> None:
             df,
         )
 
-    # Task 3: Investigate business-specific missingness.
+    # Domain-specific profiles distinguish expected blanks from quality defects.
     print_section("3. BUSINESS-SPECIFIC MISSINGNESS")
 
     analyze_order_missingness(
@@ -2067,7 +2065,6 @@ def main() -> None:
         datasets["reviews"]
     )
 
-    # Task 4: Profile exact source duplicates.
     print_section("4. EXACT DUPLICATE ANALYSIS")
 
     for name, df in datasets.items():
@@ -2078,7 +2075,6 @@ def main() -> None:
             profile_exact_duplicates(df)
         )
 
-    # Task 5: Investigate candidate business keys.
     print_section("5. CANDIDATE KEY VALIDATION")
 
     for name, df in datasets.items():
@@ -2092,7 +2088,6 @@ def main() -> None:
             )
         )
 
-    # Tasks 6 and 7: Clean and quarantine order items.
     original_items = datasets["order_items"]
 
     clean_df, redundant_df, quarantined_df = (
@@ -2109,7 +2104,6 @@ def main() -> None:
         quarantined_df,
     )
 
-    # Task 8: Measure financial impact and reconcile.
     print_financial_impact(
         original_items,
         clean_df,
@@ -2128,7 +2122,6 @@ def main() -> None:
         original_items
     )
 
-    # Task 9: Final report.
     print_quality_summary(
         clean_df,
         redundant_df,

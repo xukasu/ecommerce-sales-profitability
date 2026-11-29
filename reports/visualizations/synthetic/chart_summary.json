@@ -2,7 +2,7 @@
   "mode": "synthetic",
   "correlation_method": "pearson",
   "observation_config": {
-    "population": "SYNTHETIC LESSON 3.9 FIXTURE"
+    "population": "synthetic_fixture"
   },
   "item_count": 8,
   "merchandise_brl": 380.0,

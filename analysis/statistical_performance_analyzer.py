@@ -1,3 +1,5 @@
+"""Profile recorded merchandise, delivery performance, and customer behavior."""
+
 from __future__ import annotations
 
 import argparse
@@ -256,7 +258,7 @@ def build_correlation_matrices(df, columns, *, min_pairs=MIN_CORRELATION_PAIRS):
 
 
 def commercial_summary(items, key):
-    """Small standalone equivalent of Lesson 3.6 for fixtures and empty inputs."""
+    """Aggregate item-level merchandise for synthetic or empty populations."""
     s = items.groupby(key, observed=True, dropna=False, as_index=False).agg(
         merchandise_value=('price', 'sum'), freight_charges=('freight_value', 'sum'),
         item_count=('order_id', 'size'), distinct_orders=('order_id', 'nunique'),
@@ -427,7 +429,7 @@ def analyze_rfm_statistics(rfm):
 
 
 def load_statistical_inputs(observation_start=None, observation_end=None, snapshot_date=None):
-    """Use actual Lesson 3.8 interfaces; no duplicate raw-data cleaning.
+    """Load reconciled item, order, seller, and customer populations.
 
     Full commercial history includes undated items. Explicit start/end selects
     dated purchases in [start,end); undated/outside rows are disclosed separately.
@@ -435,7 +437,7 @@ def load_statistical_inputs(observation_start=None, observation_end=None, snapsh
     """
     from temporal_performance_analyzer import load_integrated_data, resolve_boundaries, build_temporal_analysis
     from seller_performance_analyzer import aggregate_seller_performance, aggregate_product_performance
-    items, orders = load_integrated_data()  # This function enforces Lesson 3.7 reconciliation.
+    items, orders = load_integrated_data()
     start, end, snapshot = resolve_boundaries(orders, observation_start, observation_end, snapshot_date)
     temporal = build_temporal_analysis(items, orders, start, end, snapshot)
     if not temporal['reconciliation']['all_passed']:
@@ -603,9 +605,9 @@ def format_table(df, digits=4):
 
 
 def print_statistical_report(results):
-    print('LESSON 3.9 — DESCRIPTIVE STATISTICAL PERFORMANCE REPORT')
+    print('DESCRIPTIVE STATISTICAL PERFORMANCE REPORT')
     print(f'Python {sys.version.split()[0]} | pandas {pd.__version__} | NumPy {np.__version__}')
-    print('NaN/<NA> means unavailable, not zero. Currency amounts are recorded merchandise/freight, not profit.')
+    print('NaN and <NA> denote missing or undefined values. Currency amounts represent recorded merchandise or freight.')
     def emit(value, path):
         if isinstance(value, dict):
             for k, v in value.items():
@@ -618,15 +620,16 @@ def print_statistical_report(results):
         else:
             print(f'{path}: {value}')
     emit(results, 'analysis')
-    print('\nINTERPRETATION: Screening flags are investigation candidates, not deletion instructions. '
-          'Correlations and standardized mean differences are descriptive, not causal. '
-          'Small-group threshold 30 and screening thresholds are teaching policies. '
-          'RFM is observed history, not lifetime value or confirmed churn. '
-          'Coverage is disclosed; future or population-wide generalization is not established.')
+    print('\nINTERPRETATION: Screening flags identify observations for review. '
+          'Correlations and standardized mean differences describe the observed data. '
+          f'The small-group threshold is {SMALL_GROUP_THRESHOLD} observations. '
+          'Outlier screening uses the configured IQR and Z-score thresholds. '
+          'RFM summarizes observed purchase history within the reporting window. '
+          'Assess coverage before generalizing beyond eligible observations.')
 
 
 def build_test_inputs():
-    """Exact Lesson 3.9 fixtures; no Olist observations."""
+    """Construct synthetic inputs for regression tests and sample reports."""
     items = pd.DataFrame(dict(source_row_id=range(8),
         order_id=['A001', 'A001', 'A002', 'A003', 'A004', 'A005', 'A006', 'A007'],
         order_item_id=[1, 2, 1, 1, 1, 1, 1, 1],
@@ -646,10 +649,11 @@ def build_test_inputs():
         observed_monetary_subtotal=[60, 60, 150, 50], monetary_value=[60, 60, 150, 50], monetary_coverage_complete=[True]*4))
     return dict(items=items, orders=orders, seller_summary=commercial_summary(items, 'seller_id'),
         product_summary=commercial_summary(items, 'product_id'), rfm=rfm,
-        rfm_population=orders.iloc[:6].copy(), observation_config={'population': 'SYNTHETIC LESSON 3.9 FIXTURE'})
+        rfm_population=orders.iloc[:6].copy(), observation_config={'population': 'synthetic_fixture'})
 
 
-def solve_live_coding(long_delivery=24):
+def simulate_delivery_sensitivity(long_delivery=24):
+    """Evaluate how an extreme synthetic delivery affects the reported statistics."""
     source = pd.DataFrame(dict(order_id=[f'A00{k}' for k in range(1, 7)],
         delivery_days=[2, 4, 4, 6, long_delivery, np.nan], review_score=[5, 4, 4, 3, 1, 5],
         merchandise_value=[100, 200, 300, 400, 500, 600]))
@@ -665,7 +669,7 @@ def solve_live_coding(long_delivery=24):
 
 
 class StatisticalTests(unittest.TestCase):
-    """Independent expectations and regression cases; one method is one test group."""
+    """Verify statistical results and regression cases against fixed inputs."""
 
     def setUp(self):
         self.inputs = build_test_inputs()
@@ -788,7 +792,7 @@ class StatisticalTests(unittest.TestCase):
         df = pd.DataFrame({'x': [2, 3, 4, 5, 20], 'y': [5, 4, 4, 3, 1]})
         r = analyze_numeric_relationship(df, 'x', 'y')
         self.assertAlmostEqual(r['spearman_correlation'], -0.9746794344808964)
-        # Independent centered cross-product / root sum-of-squares oracle.
+        # Compare with a direct calculation from centered cross-products.
         self.assertAlmostEqual(r['pearson_correlation'], -42.6 / np.sqrt(222.8 * 9.2))
 
     def test_22_complete_pairs_and_constant(self):
@@ -908,15 +912,15 @@ class StatisticalTests(unittest.TestCase):
         self.assertEqual(reviews.loc['On time', 'mean'], 4.5)
         self.assertAlmostEqual(reviews.loc['Late', 'mean'], 8/3)
 
-    def test_38_live_coding(self):
-        r = solve_live_coding()
+    def test_38_delivery_sensitivity(self):
+        r = simulate_delivery_sensitivity()
         self.assertEqual((r['profile']['mean'], r['profile']['median'], r['profile']['modes']), (8, 4, [4]))
         self.assertEqual(r['profile']['std'], np.sqrt(82))
         self.assertEqual(r['outliers']['summary'].iloc[0].flagged_merchandise_value, 500)
         self.assertEqual(r['original_merchandise'], 2100)
         self.assertEqual(r['relationship']['valid_pair_count'], 5)
-        self.assertEqual(solve_live_coding(60)['profile']['median'], 4)
-        self.assertAlmostEqual(solve_live_coding(60)['relationship']['spearman_correlation'], -1)
+        self.assertEqual(simulate_delivery_sensitivity(60)['profile']['median'], 4)
+        self.assertAlmostEqual(simulate_delivery_sensitivity(60)['relationship']['spearman_correlation'], -1)
 
     def test_39_ineligible_flags(self):
         s = pd.Series([1, 2, 3, 4, 100, None, -1], index=list('abcdefg'))
@@ -957,7 +961,7 @@ def run_statistical_tests():
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(StatisticalTests))
     if not result.wasSuccessful():
         raise SystemExit(1)
-    print(f'All {result.testsRun} synthetic statistical test groups passed.')
+    print(f'All {result.testsRun} statistical tests passed.')
 
 
 def main(observation_start=None, observation_end=None, snapshot_date=None):
@@ -968,8 +972,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--test', action='store_true', help='Run synthetic tests without upstream modules or CSVs')
-    mode.add_argument('--demo', action='store_true', help='Print the exact synthetic assignment report')
-    mode.add_argument('--live-coding', action='store_true', help='Print both live coding scenarios')
+    mode.add_argument('--demo', action='store_true', help='Generate a report from synthetic inputs')
+    mode.add_argument('--delivery-sensitivity', action='store_true', help='Report sensitivity to extreme synthetic delivery durations')
     parser.add_argument('--start')
     parser.add_argument('--end')
     parser.add_argument('--snapshot')
@@ -978,9 +982,9 @@ if __name__ == '__main__':
         run_statistical_tests()
     elif args.demo:
         print_statistical_report(build_statistical_analysis(build_test_inputs()))
-    elif args.live_coding:
+    elif args.delivery_sensitivity:
         for duration in [24, 60]:
-            print(f'\nSYNTHETIC LIVE CODING: extreme duration = {duration}')
-            print_statistical_report(solve_live_coding(duration))
+            print(f'\nSYNTHETIC DELIVERY SENSITIVITY: extreme duration = {duration} days')
+            print_statistical_report(simulate_delivery_sensitivity(duration))
     else:
         main(args.start, args.end, args.snapshot)

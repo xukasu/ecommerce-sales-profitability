@@ -1,8 +1,7 @@
-"""Lesson 3.11 worked example: audit a committed Olist report and test case mix.
+"""Audit Olist reporting tables and quantify changes in population mix.
 
-From the project root, run this file with no arguments to read the committed
-Lesson 3.10 chart tables. Use --demo for an independent synthetic example.
-Requires pandas. It reads existing summaries and does not access raw CSVs.
+The default input is the focused Olist export in reports/visualizations/olist.
+The synthetic mode validates route-mix calculations without raw source files.
 """
 from __future__ import annotations
 
@@ -12,6 +11,9 @@ import math
 from pathlib import Path
 
 import pandas as pd
+
+
+DEFAULT_CHART_DIR = Path(__file__).resolve().parents[1] / 'reports' / 'visualizations' / 'olist'
 
 
 def expect(condition, message):
@@ -73,11 +75,11 @@ def review_mix_demo():
 
 
 def audit_focused_olist(folder: Path):
-    """Cross-check the evidence produced by the previous lesson at four grains."""
+    """Reconcile item, order, seller, and customer metrics across report exports."""
     summary = json.loads((folder / 'chart_summary.json').read_text(encoding='utf-8'))
     scope = summary['observation_config']
     expect(summary['mode'] == 'olist' and scope['population'] == 'focused_dated_purchase_window',
-           'This example expects the focused Olist report')
+           'Expected a report for the focused Olist purchase window')
 
     months = pd.read_csv(folder / 'monthly_chart_data.csv', parse_dates=['period'])
     categories = pd.read_csv(folder / 'category_chart_data.csv')
@@ -166,9 +168,9 @@ def audit_focused_olist(folder: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--demo', action='store_true', help='Run the synthetic route-mix example')
-    parser.add_argument('--chart-dir', type=Path, default=Path('lesson_3_10_charts/olist'),
-                        help='Directory containing the focused Lesson 3.10 chart data')
+    parser.add_argument('--demo', action='store_true', help='Calculate route-mix effects using synthetic data')
+    parser.add_argument('--chart-dir', type=Path, default=DEFAULT_CHART_DIR,
+                        help='Directory containing the focused Olist visualization exports')
     args = parser.parse_args()
     data = review_mix_demo() if args.demo else audit_focused_olist(args.chart_dir)
     label = 'synthetic_route_mix' if args.demo else 'focused_olist_report_audit'

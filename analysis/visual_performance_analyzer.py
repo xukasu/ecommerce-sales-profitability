@@ -1,8 +1,7 @@
-"""reproducible charts using the validated Lesson 3.8/3.9 outputs.
+"""Export performance charts from reconciled statistical and temporal data.
 
-Save beside statistical_performance_analyzer.py and temporal_performance_analyzer.py.
-Run --test for checks, --demo for synthetic figures, or use the default focused
-Olist window [2017-01-01, 2018-09-01). No raw data is needed for --test or --demo.
+The default Olist window is [2017-01-01, 2018-09-01). The test and synthetic
+report modes run without raw source files.
 """
 from __future__ import annotations
 
@@ -28,13 +27,14 @@ from statistical_performance_analyzer import build_statistical_analysis, build_t
 
 FOCUSED_START = '2017-01-01'
 FOCUSED_END = '2018-09-01'
+REPORT_ROOT = Path(__file__).resolve().parents[1] / 'reports' / 'visualizations'
 PRICE_EDGES = (0, 25, 50, 75, 100, 125, 150, 175)
 PUNCTUALITY = ('On time', 'Late', 'Unknown')
 DISPLAY_MONEY_TOLERANCE = 0.01
 
 
 def make_demo_monthly() -> pd.DataFrame:
-    """A separate dated fixture. The exact eight Lesson 3.9 items have no dates."""
+    """Supply a dated synthetic calendar for the undated item fixture."""
     return pd.DataFrame({
         'period': pd.period_range('2018-01', periods=3, freq='M'),
         'merchandise_value': [100.0, 0.0, 150.0],
@@ -47,11 +47,11 @@ def make_demo_monthly() -> pd.DataFrame:
 
 
 def production_monthly(inputs: dict) -> pd.DataFrame:
-    """Reuse the Lesson 3.8 monthly helpers on already validated, dated frames."""
+    """Build calendar-month totals from reconciled item and order records."""
     from temporal_performance_analyzer import add_growth_metrics, aggregate_temporal_performance
 
     config = inputs['observation_config']
-    # The Lesson 3.9 loader's selection does not establish independent coverage.
+    # Date filters alone cannot establish full source coverage for a month.
     coverage_confirmed = bool(config['coverage_confirmed'])
     monthly = aggregate_temporal_performance(
         inputs['items'], inputs['orders'], 'monthly', config['start'], config['exclusive_end'],
@@ -173,7 +173,7 @@ def build_visualization_report(results: dict, monthly: pd.DataFrame, *, mode: st
     if mode not in ('synthetic', 'olist'):
         raise ValueError('Choose synthetic or olist mode')
     if not results['reconciliation']['all_passed']:
-        raise ValueError('Charting requires successful Lesson 3.9 reconciliation')
+        raise ValueError('Statistical reconciliation must pass before chart generation')
 
     item = results['items']
     prices = item['data']['price']
@@ -252,7 +252,7 @@ CHART_FILES = {
 
 def chart_index(summary: dict, coverage: pd.DataFrame) -> str:
     """Generate a reviewable index with analytical units and denominators."""
-    mode = 'Synthetic teaching fixtures' if summary['mode'] == 'synthetic' else 'Olist source data'
+    mode = 'Synthetic data' if summary['mode'] == 'synthetic' else 'Olist source data'
     config = summary['observation_config']
     boundary = (f"Purchase dates: {config['start'][:10]} to {config['exclusive_end'][:10]} (end excluded). "
                 f"RFM uses purchases before {config['rfm_exclusive_snapshot'][:10]}."
@@ -267,7 +267,7 @@ def chart_index(summary: dict, coverage: pd.DataFrame) -> str:
         'pareto': 'Seller grain. Cumulative percent of recorded merchandise, after sorting sellers by value. Amounts are not measured profit.',
         'rfm': 'Customer grain. Complete monetary feature in BRL, log1p feature, and discrete observed purchase counts. A one-purchase history does not establish churn.',
     }
-    lines = ['# Lesson 3.10 visualization report', '', mode, '', boundary, '']
+    lines = ['# Performance visualization report', '', mode, '', boundary, '']
     if summary['mode'] == 'olist' and not config.get('coverage_confirmed', False):
         lines.extend(['Calendar source coverage was unconfirmed. Observed growth is provisional.', ''])
     for key, filename in CHART_FILES.items():
@@ -677,7 +677,7 @@ class VisualizationTests(unittest.TestCase):
         np.testing.assert_allclose(table['log_monetary'], np.log1p([60, 60, 150, 50]))
 
     def test_13_failed_upstream_stops_charting(self):
-        with self.assertRaisesRegex(ValueError, 'successful Lesson 3.9 reconciliation'):
+        with self.assertRaisesRegex(ValueError, 'Statistical reconciliation must pass before chart generation'):
             build_visualization_report({'reconciliation': {'all_passed': False}}, make_demo_monthly(), mode='synthetic')
 
     def test_14_export_eight_nonempty_figures(self):
@@ -718,14 +718,14 @@ def run_visual_tests() -> None:
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(VisualizationTests))
     if not result.wasSuccessful():
         raise SystemExit(1)
-    print(f'All {result.testsRun} visualization test groups passed.')
+    print(f'All {result.testsRun} visualization tests passed.')
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--test', action='store_true', help='Run deterministic chart checks')
-    modes.add_argument('--demo', action='store_true', help='Draw the synthetic lesson fixtures')
+    modes.add_argument('--demo', action='store_true', help='Generate charts from synthetic inputs')
     parser.add_argument('--start', default=FOCUSED_START, help='Included purchase-window date')
     parser.add_argument('--end', default=FOCUSED_END, help='Excluded purchase-window date')
     parser.add_argument('--snapshot', help='Exclusive RFM snapshot date, defaults to --end')
@@ -736,11 +736,11 @@ def main() -> None:
         run_visual_tests()
         return
     is_demo = args.demo
-    dest = args.output_dir or Path('lesson_3_10_charts') / ('synthetic' if is_demo else 'olist')
+    dest = args.output_dir or REPORT_ROOT / ('synthetic' if is_demo else 'olist')
     report = run_demo(method=args.method) if is_demo else run_olist(args.start, args.end, args.snapshot or args.end, method=args.method)
     export_visualization_report(report, dest)
     print(f'Saved {len(CHART_FILES)} figures and verification tables to {dest.resolve()}')
-    print(f"Start with {dest.resolve() / 'chart_index.md'}")
+    print(f"Report index: {dest.resolve() / 'chart_index.md'}")
 
 
 if __name__ == '__main__':

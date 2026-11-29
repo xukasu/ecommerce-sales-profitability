@@ -92,7 +92,7 @@ def status(passed: bool) -> str:
 
 
 # ============================================================
-# TASK 1: INITIAL DATASET INSPECTION
+# INITIAL DATASET INSPECTION
 # ============================================================
 
 def inspect_dataset(df: pd.DataFrame) -> None:
@@ -132,7 +132,7 @@ def inspect_dataset(df: pd.DataFrame) -> None:
 
 
 # ============================================================
-# TASK 2: DATASET SCHEMA VALIDATION
+# DATASET SCHEMA VALIDATION
 # ============================================================
 
 def validate_schema(df: pd.DataFrame) -> None:
@@ -167,7 +167,7 @@ def validate_schema(df: pd.DataFrame) -> None:
 
 
 # ============================================================
-# TASK 6: REUSABLE CONVERSION AUDITING
+# REUSABLE CONVERSION AUDITING
 # ============================================================
 
 def audit_conversion(
@@ -218,7 +218,7 @@ def audit_conversion(
 
 
 # ============================================================
-# TASK 3: SAFE INTEGER CONVERSION
+# SAFE INTEGER CONVERSION
 # ============================================================
 
 def parse_item_sequence(value):
@@ -261,7 +261,7 @@ def convert_item_sequences(series: pd.Series) -> pd.Series:
 
 
 # ============================================================
-# TASKS 3–6: DATA TYPE CONVERSION
+# DATA TYPE CONVERSION
 # ============================================================
 
 def convert_data_types(
@@ -354,7 +354,7 @@ def validate_target_dtypes(df: pd.DataFrame) -> bool:
 
 
 # ============================================================
-# TASK 7: BUSINESS RULE VALIDATION
+# BUSINESS RULE VALIDATION
 # ============================================================
 
 def validate_business_rules(
@@ -434,7 +434,7 @@ def validate_business_rules(
     )
 
     # Zero prices warrant investigation but are not
-    # automatically invalid under our nonnegative-price rule.
+    # invalid by the nonnegative-price policy.
     warnings["zero_merchandise_prices"] = int(
         (df["price"] == 0).fillna(False).sum()
     )
@@ -459,7 +459,7 @@ def validate_business_rules(
 
 
 # ============================================================
-# TASK 5: DATETIME ANALYSIS
+# DATETIME ANALYSIS
 # ============================================================
 
 def analyze_shipping_dates(df: pd.DataFrame) -> None:
@@ -481,7 +481,7 @@ def analyze_shipping_dates(df: pd.DataFrame) -> None:
 
 
 # ============================================================
-# TASK 8: MEMORY OPTIMIZATION
+# MEMORY OPTIMIZATION
 # ============================================================
 
 def analyze_memory_usage(
@@ -563,7 +563,7 @@ def analyze_memory_usage(
 
 
 # ============================================================
-# TASK 9: FINANCIAL RECONCILIATION
+# FINANCIAL RECONCILIATION
 # ============================================================
 
 def calculate_recorded_total(
@@ -765,7 +765,7 @@ def reconcile_financial_totals(
 
 
 # ============================================================
-# TASK 10: FINAL DATA QUALITY SUMMARY
+# FINAL DATA QUALITY SUMMARY
 # ============================================================
 
 def print_quality_summary(
@@ -846,8 +846,8 @@ def print_quality_summary(
         print("\nOVERALL STATUS: REVIEW REQUIRED")
 
     print(
-        "\nThese results cover the checks implemented "
-        "in Lesson 3.4, not complete dataset certification."
+        "\nResults cover the configured schema, conversion, "
+        "business rules, and reconciliation checks."
     )
 
     print("No source records have been deleted or imputed.")

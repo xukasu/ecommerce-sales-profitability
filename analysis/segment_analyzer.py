@@ -1,3 +1,4 @@
+"""Analyze merchandise segments and surface recorded freight anomalies."""
 
 from pathlib import Path
 from math import isclose
@@ -5,7 +6,6 @@ from math import isclose
 import pandas as pd
 
 
-# Configuration
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FILE_PATH = (
     PROJECT_ROOT
@@ -117,8 +117,8 @@ def prepare_data(df):
     return df, analysis_df
 
 
-def demonstrate_selection(df):
-    """Demonstrate label-based and position-based selection."""
+def print_source_preview(df):
+    """Print sample source records and inspect the monetary columns."""
 
     print("\n--- First Ten Rows ---")
     print(df.iloc[:10])
@@ -142,17 +142,17 @@ def summarize_segment(segment_name, segment_df, original_df):
     item_count = len(segment_df)
     unique_orders = segment_df["order_id"].nunique()
 
-    total_sales = segment_df["price"].sum()
+    merchandise_value = segment_df["price"].sum()
     total_freight = segment_df["freight_value"].sum()
     average_price = segment_df["price"].mean()
 
     overall_freight_ratio = calculate_percentage(
         total_freight,
-        total_sales
+        merchandise_value
     )
 
     merchandise_share = calculate_percentage(
-        total_sales,
+        merchandise_value,
         original_df["price"].sum()
     )
 
@@ -165,7 +165,7 @@ def summarize_segment(segment_name, segment_df, original_df):
 
     print(f"Order Items: {item_count:,}")
     print(f"Unique Orders: {unique_orders:,}")
-    print(f"Merchandise Value: {format_currency(total_sales)}")
+    print(f"Merchandise Value: {format_currency(merchandise_value)}")
     print(f"Freight Charges: {format_currency(total_freight)}")
     print(f"Average Item Price: {format_currency(average_price)}")
 
@@ -187,7 +187,7 @@ def summarize_segment(segment_name, segment_df, original_df):
     return {
         "item_count": item_count,
         "unique_orders": unique_orders,
-        "merchandise_value": total_sales,
+        "merchandise_value": merchandise_value,
         "freight_charges": total_freight,
         "average_price": average_price,
         "freight_ratio": overall_freight_ratio,
@@ -211,7 +211,6 @@ def display_transactions(title, data):
 def main():
     """Analyze commercial segments within the Olist dataset."""
 
-    # Task A: Load and prepare dataset
     raw_df = pd.read_csv(FILE_PATH, encoding="utf-8-sig")
 
     df, analysis_df = prepare_data(raw_df)
@@ -222,10 +221,9 @@ def main():
     print(f"Excluded Financial Records: {len(df) - len(analysis_df):,}")
     print(f"Transformed Shape: {df.shape}")
 
-    # Task B: Practice loc and iloc
-    demonstrate_selection(raw_df)
+    print_source_preview(raw_df)
 
-    # Task C: Create filtered business segments
+    # Use a consistent eligible population across all segment queries.
     premium_items = analysis_df.loc[
         analysis_df["price"] >= PREMIUM_THRESHOLD
     ]
@@ -259,7 +257,6 @@ def main():
             budget_high_freight_items,
     }
 
-    # Task D: Summarize business segments
     segment_results = {}
 
     for name, segment in segments.items():
@@ -269,11 +266,10 @@ def main():
             analysis_df
         )
 
-    # Task E: Investigate price classifications
     print("\n--- Price Segment Distribution ---")
     print(df["price_segment"].value_counts())
 
-    # Reconcile mutually exclusive price segments
+    # Price bands partition the eligible population. Freight filters can overlap.
     classified_item_count = 0
     classified_sales = 0.0
 
@@ -302,7 +298,7 @@ def main():
         )
     )
 
-    # Task F: Investigate extreme transactions
+    # Show the records underlying each reported extreme.
     display_transactions(
         "Ten Highest-Priced Items",
         analysis_df.nlargest(10, "price")
@@ -330,7 +326,6 @@ def main():
         budget_items.nlargest(10, "freight_value")
     )
 
-    # Task G: Range filtering
     mid_price_items = analysis_df.loc[
         analysis_df["price"].between(100, 300)
     ]
@@ -341,7 +336,7 @@ def main():
         analysis_df
     )
 
-    # Membership filtering
+    # Recover every eligible item from sellers associated with the five highest-priced items.
     top_five_items = analysis_df.nlargest(5, "price")
 
     target_sellers = (
@@ -363,7 +358,6 @@ def main():
         analysis_df
     )
 
-    # Business interpretation
     print("\n--- Key Business Findings ---")
 
     premium = segment_results["Premium Items"]

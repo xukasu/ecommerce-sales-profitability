@@ -1,10 +1,10 @@
+"""Inspect order-item grain and summarize recorded freight and merchandise."""
 
 from pathlib import Path
 
 import pandas as pd
 
 
-# Configuration
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FILE_PATH = (
     PROJECT_ROOT
@@ -37,12 +37,11 @@ def format_percentage(value):
 
 
 def main():
-    """Explore DataFrames and calculate freight-related metrics."""
+    """Report structural diagnostics and item-level freight ratios."""
 
-    # Load dataset
     df = pd.read_csv(FILE_PATH, encoding="utf-8-sig")
 
-    # Task B: Investigate data structures
+    # Inspect the source frame and projections used by the financial metrics.
     price_series = df["price"]
     price_df = df[["price"]]
     financial_df = df[["price", "freight_value"]]
@@ -52,7 +51,7 @@ def main():
     inspect_structure("Price DataFrame", price_df)
     inspect_structure("Financial DataFrame", financial_df)
 
-    # Task C: Investigate indexes
+    # Order IDs can repeat because the source grain is one row per item.
     print("\n--- Index Analysis ---")
 
     print(f"Original Index: {df.index}")
@@ -62,7 +61,7 @@ def main():
 
     print(f"Order ID Index Unique: {order_index_df.index.is_unique}")
 
-    # Task D: Create calculated columns
+    # Ratios remain unavailable when their denominators are zero.
     df["total_item_value"] = (
         df["price"] + df["freight_value"]
     )
@@ -79,13 +78,13 @@ def main():
         * 100
     )
 
-    # Task E: Calculate aggregate financial metrics
-    total_sales = df["price"].sum()
+    # Report ratios of totals alongside unweighted means of item-level ratios.
+    merchandise_value = df["price"].sum()
     total_freight = df["freight_value"].sum()
     total_item_value = df["total_item_value"].sum()
 
     overall_freight_to_price = calculate_percentage(
-        total_freight, total_sales
+        total_freight, merchandise_value
     )
 
     overall_freight_share = calculate_percentage(
@@ -95,10 +94,9 @@ def main():
     average_freight_to_price = df["freight_to_price_pct"].mean()
     average_freight_share = df["freight_share_pct"].mean()
 
-    # Display financial metrics
     print("\n--- Financial Summary ---")
 
-    print(f"Total Merchandise Value: R${total_sales:,.2f}")
+    print(f"Total Merchandise Value: R${merchandise_value:,.2f}")
     print(f"Total Freight Charges: R${total_freight:,.2f}")
     print(f"Combined Item Value: R${total_item_value:,.2f}")
 
@@ -124,7 +122,6 @@ def main():
         f"{format_percentage(average_freight_share)}"
     )
 
-    # Task F: Display calculated columns
     display_columns = [
         "order_id",
         "price",
@@ -140,7 +137,6 @@ def main():
 
     print(preview.to_string(index=False))
 
-    # Task G: Verify transformed dimensions
     print("\n--- Transformed DataFrame ---")
 
     print(f"Rows: {df.shape[0]:,}")
