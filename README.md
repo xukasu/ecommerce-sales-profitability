@@ -25,7 +25,9 @@ Recorded merchandise and freight charges describe transactions. Estimating actua
 
 The Python analysis integrates eight Olist tables. It validates and reconciles the data, summarizes marketplace and seller activity, analyzes delivery and reviews, builds customer RFM measures and retention cohorts, and generates statistical and visual reports. The focused visualization report covers purchases from January 1, 2017 to September 1, 2018, with the end date excluded. Its calendar source coverage remains unconfirmed.
 
-The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, fulfillment, seller, and customer metrics for the focused window. It decomposes the October-to-November 2017 merchandise change and tests whether the late-delivery increase remains after holding customer-state shares at baseline levels. The metric catalog documents the source, eligibility rule, unit of analysis, and window for each published metric. The next phase is to review the metric definitions and prepare the warehouse models. The database, scheduled pipeline, dashboards, scenario model, predictive workflows, and assistant are planned.
+The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, fulfillment, seller, and customer metrics for the focused window. It decomposes the October-to-November 2017 merchandise change and tests whether the late-delivery increase remains after holding customer-state shares at baseline levels.
+
+The [warehouse model](warehouse/README.md) defines the canonical tables, dashboard-facing SQL views, and metric contracts. The migrations and SQL fixture checks pass in an isolated PostgreSQL environment. The next implementation step is to load validated Olist records into PostgreSQL and run the [focused reconciliation query](warehouse/checks/focused_olist_reconciliation.sql) against the published results. The scheduled pipeline, dashboards, scenario model, predictive workflows, and assistant are planned.
 
 ## Repository structure
 
@@ -35,6 +37,7 @@ The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, f
 | [`reports/visualizations/olist/`](reports/visualizations/olist/chart_index.md) | Focused Olist figures, chart data, coverage counts, and report index. |
 | [`reports/visualizations/synthetic/`](reports/visualizations/synthetic/chart_index.md) | Figures and expected outputs from synthetic validation fixtures. |
 | [`reports/eda/`](reports/eda/findings.md) | Integrated findings, metric catalog, source coverage, and customer-state sensitivity tables. |
+| [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies. |
 | `data/raw/` | Local source CSVs. Raw inputs and generated intermediate datasets are excluded from version control. |
 
