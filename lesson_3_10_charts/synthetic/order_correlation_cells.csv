@@ -1,0 +1,17 @@
+x_variable,y_variable,coefficient,pair_count
+delivery_days,delivery_days,1.0,5
+delivery_variance_days,delivery_days,0.9682297861763948,5
+average_review_score,delivery_days,-0.9409316826976208,5
+item_merchandise_subtotal,delivery_days,-0.028466654646697506,5
+delivery_days,delivery_variance_days,0.9682297861763948,5
+delivery_variance_days,delivery_variance_days,1.0,5
+average_review_score,delivery_variance_days,-0.9929584703200651,5
+item_merchandise_subtotal,delivery_variance_days,0.17212535290198983,5
+delivery_days,average_review_score,-0.9409316826976208,5
+delivery_variance_days,average_review_score,-0.9929584703200651,5
+average_review_score,average_review_score,1.0,6
+item_merchandise_subtotal,average_review_score,-0.22852263253972835,6
+delivery_days,item_merchandise_subtotal,-0.028466654646697506,5
+delivery_variance_days,item_merchandise_subtotal,0.17212535290198983,5
+average_review_score,item_merchandise_subtotal,-0.22852263253972835,6
+item_merchandise_subtotal,item_merchandise_subtotal,1.0,6

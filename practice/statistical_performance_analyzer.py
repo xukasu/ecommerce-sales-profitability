@@ -1,8 +1,3 @@
-"""Lesson 3.9: audited descriptive statistics, without a SciPy dependency.
-
-Place alongside Lessons 3.5-3.8 in practice/. --test and --demo need no raw
-data or preceding modules. Financial records are never removed by screening.
-"""
 from __future__ import annotations
 
 import argparse
