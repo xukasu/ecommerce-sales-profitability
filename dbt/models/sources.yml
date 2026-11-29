@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: warehouse
+    schema: warehouse
+    description: Validated Olist dimensions loaded by the PostgreSQL warehouse loader.
+    tables:
+      - name: dim_customer
+        description: One row per durable Olist customer identity.
+      - name: dim_product
+        description: One row per product, with original and reporting category labels.
+      - name: dim_seller
+        description: One row per seller.
+
+  - name: reporting
+    schema: reporting
+    description: PostgreSQL reporting contracts implemented by the warehouse migrations.
+    tables:
+      - name: calendar
+        description: One source-local calendar date across the observed purchase span.
+        columns:
+          - name: calendar_date
+            data_tests: [not_null, unique]
+      - name: order_items
+        description: Eligible items enriched with purchase, customer, and product attributes.
+      - name: order_performance
+        description: Source-order performance after independently aggregating eligible items, payments, and reviews.
+        columns:
+          - name: order_id
+            data_tests: [not_null, unique]
+      - name: monthly_commercial
+        description: PostgreSQL reference for the monthly commercial mart.
+      - name: monthly_fulfillment
+        description: PostgreSQL reference for the monthly fulfillment mart.

@@ -1,0 +1,108 @@
+{
+  "warehouse_batch_id": 2,
+  "source_version": "olist-sha256:67e09a9737718ebc5ad94e24c751a65cbe10da95958e2ba9fb60d1dfb27872d3",
+  "postgresql_version": "17.12",
+  "dbt_core_version": "1.12.7",
+  "dbt_postgres_version": "1.11.0",
+  "target_schema": "analytics",
+  "models_built": 10,
+  "data_tests_passed": 74,
+  "docs_catalogued_models": 10,
+  "model_rows": {
+    "dim_customer": 96096,
+    "dim_date": 774,
+    "dim_product": 32951,
+    "dim_seller": 3095,
+    "fct_order_items": 112650,
+    "fct_order_performance": 99441,
+    "mart_customer_rfm": 93104,
+    "mart_monthly_commercial": 25,
+    "mart_monthly_fulfillment": 25,
+    "mart_seller_concentration": 3068
+  },
+  "focused_reconciliation": {
+    "window_start": "2017-01-01",
+    "window_end_exclusive": "2018-09-01",
+    "passed": 11,
+    "checks": [
+      {
+        "metric": "eligible_items",
+        "actual": "112279",
+        "expected": "112279",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "recorded_merchandise_brl",
+        "actual": "13541712.78",
+        "expected": "13541712.78",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "delivered_orders",
+        "actual": "96211",
+        "expected": "96211",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "punctuality_eligible_orders",
+        "actual": "96203",
+        "expected": "96203",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "late_orders",
+        "actual": "6531",
+        "expected": "6531",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "complete_duration_review_pairs",
+        "actual": "95560",
+        "expected": "95560",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "duration_review_pearson",
+        "actual": "-0.334606037060291",
+        "expected": "-0.33460603706029124",
+        "tolerance": "0.000001",
+        "matches": true
+      },
+      {
+        "metric": "observed_sellers",
+        "actual": "3068",
+        "expected": "3068",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "sellers_reaching_80_percent",
+        "actual": "541",
+        "expected": "541",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "eligible_customers",
+        "actual": "93104",
+        "expected": "93104",
+        "tolerance": "0",
+        "matches": true
+      },
+      {
+        "metric": "repeat_customers",
+        "actual": "2789",
+        "expected": "2789",
+        "tolerance": "0",
+        "matches": true
+      }
+    ]
+  },
+  "reader_access_verified": true
+}

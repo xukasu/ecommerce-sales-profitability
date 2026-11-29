@@ -27,7 +27,9 @@ The Python analysis integrates eight Olist tables. It validates and reconciles t
 
 The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, fulfillment, seller, and customer metrics for the focused window. It decomposes the October-to-November 2017 merchandise change and tests whether the late-delivery increase remains after holding customer-state shares at baseline levels.
 
-The [PostgreSQL warehouse](warehouse/README.md) contains the validated Olist snapshot, canonical tables, SQL reporting views, and metric contracts. The transactional loader stored 99,441 orders, 112,650 items, and 103,886 payment observations in the local warehouse. All 11 comparisons against the published focused-window baseline passed. The next implementation step is to build and test the dbt analytical models. [Load summary](reports/warehouse/load_summary.json) · [Focused reconciliation](reports/warehouse/focused_reconciliation.csv)
+The PostgreSQL warehouse contains the validated Olist snapshot, canonical tables, SQL reporting views, and metric contracts. The transactional loader stored 99,441 orders, 112,650 items, and 103,886 payment observations in the local warehouse. [Warehouse setup](warehouse/README.md) · [Load summary](reports/warehouse/load_summary.json)
+
+The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. The next integration is the Power BI semantic model. Automated scheduling, profitability scenarios, machine learning, and the analytics assistant are planned. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
 
 ## Repository structure
 
@@ -39,6 +41,7 @@ The [PostgreSQL warehouse](warehouse/README.md) contains the validated Olist sna
 | [`reports/eda/`](reports/eda/findings.md) | Integrated findings, metric catalog, source coverage, and customer-state sensitivity tables. |
 | [`reports/warehouse/`](reports/warehouse/load_summary.json) | Recorded warehouse row counts, exact monetary totals, and focused reconciliation results. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
+| [`dbt/`](dbt/README.md) | Analytical models, data tests, PostgreSQL role setup, and Power BI connection guidance. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies. |
 | `data/raw/` | Local source CSVs. Raw inputs and generated intermediate datasets are excluded from version control. |
 

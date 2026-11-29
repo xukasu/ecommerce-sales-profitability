@@ -1,0 +1,115 @@
+version: 2
+
+models:
+  - name: fct_order_items
+    description: One eligible item per source order and item position. This fact supports merchandise, freight, and category or seller cuts.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: (order_id, order_item_id)
+    columns:
+      - name: order_id
+        description: Source order identity. An order can appear on multiple item rows.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_order_performance')
+                field: order_id
+      - name: order_item_id
+        description: Source position of the item within its order.
+        data_tests: [not_null]
+      - name: product_id
+        description: Source product identity.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: seller_id
+        description: Seller credited for this item.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_id
+      - name: purchase_date
+        description: Source-local purchase date of the parent order, when available.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: calendar_date
+      - name: customer_unique_id
+        description: Durable customer identity of the parent order, when available.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_unique_id
+      - name: customer_state
+        description: Recorded customer destination state on the parent order.
+      - name: order_status
+        description: Recorded order status in the source snapshot.
+        data_tests: [not_null]
+      - name: reporting_category
+        description: Product category label resolved by the warehouse.
+        data_tests: [not_null]
+      - name: price_brl
+        description: Recorded merchandise amount in BRL for this item.
+        data_tests: [not_null]
+      - name: freight_brl
+        description: Recorded freight charge in BRL for this item.
+        data_tests: [not_null]
+
+  - name: fct_order_performance
+    description: One validated order. Item subtotals, recorded payments, delivery outcomes, and review measures retain their own coverage.
+    columns:
+      - name: order_id
+        description: Source order identity.
+        data_tests: [not_null, unique]
+      - name: purchase_date
+        description: Source-local purchase date, when available.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: calendar_date
+      - name: customer_unique_id
+        description: Durable Olist customer identity, when available.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_unique_id
+      - name: customer_state
+        description: Recorded destination state on this order.
+      - name: order_status
+        description: Recorded order status in the source snapshot.
+        data_tests: [not_null]
+      - name: eligible_item_count
+        description: Number of eligible items linked to this order, zero when none are linked.
+        data_tests: [not_null]
+      - name: merchandise_brl
+        description: Recorded merchandise for eligible items, null when no eligible items exist.
+      - name: freight_brl
+        description: Recorded freight charges for eligible items, null when no eligible items exist.
+      - name: payment_event_count
+        description: Number of eligible recorded payment events, zero when none exist.
+        data_tests: [not_null]
+      - name: payment_brl
+        description: Sum of eligible recorded payment events, null when none exist.
+      - name: order_average_review_score
+        description: Mean usable review score within the order, null when no usable scores exist.
+      - name: review_identity_issue
+        description: Indicates a review source identity issue flagged by the integration workflow.
+        data_tests: [not_null]
+      - name: delivery_days
+        description: Elapsed days for delivered orders with valid purchase and delivery chronology.
+      - name: late_delivery
+        description: Whether source-local delivery date exceeded the estimate, null when the comparison is unavailable.
+      - name: item_coverage_complete
+        description: Indicates whether the warehouse has complete eligible item coverage for consumer-facing totals.
+        data_tests: [not_null]

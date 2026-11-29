@@ -1,0 +1,14 @@
+olist_analytics:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('OLIST_DBT_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('OLIST_DBT_PORT', '5432') | int }}"
+      dbname: "{{ env_var('OLIST_DBT_DATABASE', 'olist_analytics') }}"
+      user: "{{ env_var('OLIST_DBT_USER') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_OLIST_PASSWORD', '') }}"
+      schema: "{{ env_var('OLIST_DBT_SCHEMA', 'analytics') }}"
+      role: "{{ env_var('OLIST_DBT_ROLE', '') }}"
+      threads: 4
+      connect_timeout: 10

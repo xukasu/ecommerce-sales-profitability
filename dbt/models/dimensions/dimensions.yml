@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension covering the continuous span of observed purchase dates in the loaded source.
+    columns:
+      - name: calendar_date
+        description: Source-local purchase date used as the relationship key.
+        data_tests: [not_null, unique]
+      - name: month_start
+        description: First calendar day of the month containing this date.
+        data_tests: [not_null]
+      - name: calendar_year
+        description: Four-digit calendar year.
+      - name: calendar_quarter
+        description: Calendar quarter from 1 through 4.
+      - name: calendar_month
+        description: Calendar month from 1 through 12.
+      - name: iso_weekday
+        description: ISO weekday from 1 for Monday through 7 for Sunday.
+
+  - name: dim_customer
+    description: One durable customer identity across source purchases. Use this dimension to filter customer-level measures and both facts.
+    columns:
+      - name: customer_unique_id
+        description: Durable Olist customer identity.
+        data_tests: [not_null, unique]
+
+  - name: dim_product
+    description: One source product, with source and reporting category labels.
+    columns:
+      - name: product_id
+        description: Source product identity used to filter the item fact.
+        data_tests: [not_null, unique]
+      - name: category_name
+        description: Recorded product category in the source language, when available.
+      - name: category_name_en
+        description: English translation of the category, when available.
+      - name: reporting_category
+        description: English category when available, otherwise the source-language label or Unknown category.
+        data_tests: [not_null]
+
+  - name: dim_seller
+    description: One source seller, with the state recorded in the seller lookup.
+    columns:
+      - name: seller_id
+        description: Source seller identity used to filter the item fact and seller mart.
+        data_tests: [not_null, unique]
+      - name: seller_state
+        description: Recorded seller state when available.

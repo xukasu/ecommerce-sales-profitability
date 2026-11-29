@@ -1,0 +1,119 @@
+version: 2
+
+models:
+  - name: mart_monthly_commercial
+    description: One row per observed purchase month. Item and source-order populations retain their separate coverage.
+    columns:
+      - name: month_start
+        description: First calendar day of the purchase month.
+        data_tests: [not_null, unique]
+      - name: eligible_items
+        description: Number of eligible item rows associated with the month, zero when no items are available.
+        data_tests: [not_null]
+      - name: represented_orders
+        description: Distinct order count in the eligible item population for the month.
+        data_tests: [not_null]
+      - name: source_order_count
+        description: Count of all validated orders purchased in the month.
+        data_tests: [not_null]
+      - name: merchandise_brl
+        description: Recorded item merchandise in BRL, null when no eligible items are linked to the month.
+      - name: freight_brl
+        description: Recorded item freight charges in BRL, null when no eligible items are linked to the month.
+      - name: average_item_value_brl
+        description: Recorded merchandise per eligible item, null when no eligible items are linked to the month.
+
+  - name: mart_monthly_fulfillment
+    description: One row per observed purchase month. Delivery punctuality, duration, review coverage, and correlation use their own eligible populations.
+    columns:
+      - name: month_start
+        description: First calendar day of the purchase month.
+        data_tests: [not_null, unique]
+      - name: delivered_orders
+        description: Count of source orders with delivered status.
+        data_tests: [not_null]
+      - name: punctuality_eligible_orders
+        description: Delivered orders with usable chronology and estimated delivery date.
+        data_tests: [not_null]
+      - name: late_orders
+        description: Orders where source-local delivery date exceeded the estimate.
+        data_tests: [not_null]
+      - name: late_rate_pct
+        description: Late orders per eligible punctuality comparison on a 0–100 scale, null when the denominator is zero.
+      - name: usable_durations
+        description: Delivered orders with usable elapsed delivery time.
+        data_tests: [not_null]
+      - name: p90_delivery_days
+        description: Continuous 90th percentile of usable delivery durations, in days.
+      - name: reviewed_orders
+        description: Delivered orders with a usable mean review score.
+        data_tests: [not_null]
+      - name: review_coverage_pct
+        description: Share of delivered orders with a usable review score on a 0–100 scale, null when no orders are delivered.
+      - name: paired_duration_review_orders
+        description: Delivered orders with both a usable duration and a usable mean review score.
+        data_tests: [not_null]
+      - name: duration_review_pearson
+        description: Pearson correlation across complete pairs, available for groups with at least three pairs and variation in both values.
+
+  - name: mart_customer_rfm
+    description: One row per durable customer with an eligible delivered purchase in the published focused window.
+    columns:
+      - name: customer_unique_id
+        description: Durable Olist customer identity.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_unique_id
+      - name: eligible_purchases
+        description: Number of delivered purchases in the window. A count of two or more identifies repeat customers.
+        data_tests: [not_null]
+      - name: last_purchase_date
+        description: Latest eligible purchase date in the window.
+        data_tests: [not_null]
+      - name: recency_days
+        description: Days from the latest eligible purchase to the exclusive snapshot date.
+        data_tests: [not_null]
+      - name: observed_merchandise_brl
+        description: Sum of observed merchandise on eligible purchases, null when no purchase has observed merchandise.
+      - name: complete_merchandise_brl
+        description: Observed merchandise total available only when every eligible purchase has complete eligible item coverage.
+      - name: window_start_date
+        description: Inclusive first date for eligible purchases.
+        data_tests: [not_null]
+      - name: window_end_date
+        description: Exclusive purchase cutoff and reference date for recency.
+        data_tests: [not_null]
+
+  - name: mart_seller_concentration
+    description: One row per seller with eligible items in the published focused window. Ranking and cumulative shares use all sellers in that window.
+    columns:
+      - name: seller_id
+        description: Source seller identity and deterministic tie-break for equal merchandise totals.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_id
+      - name: merchandise_brl
+        description: Seller's recorded eligible item merchandise in BRL within the window.
+        data_tests: [not_null]
+      - name: seller_rank
+        description: Position by descending merchandise and then by seller identity using C collation.
+        data_tests: [not_null, unique]
+      - name: cumulative_merchandise_brl
+        description: Running merchandise total through this seller position.
+        data_tests: [not_null]
+      - name: cumulative_merchandise_share_pct
+        description: Running share of the window's total recorded merchandise on a 0–100 scale, null for a zero total.
+      - name: window_start_date
+        description: Inclusive first purchase date for eligible items.
+        data_tests: [not_null]
+      - name: window_end_date
+        description: Exclusive cutoff date for eligible items.
+        data_tests: [not_null]
