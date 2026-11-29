@@ -1,7 +1,7 @@
-"""Audit Olist reporting tables and quantify changes in population mix.
+"""Audit Olist exports or build a reconciled exploratory analysis report.
 
 The default input is the focused Olist export in reports/visualizations/olist.
-The synthetic mode validates route-mix calculations without raw source files.
+Report generation loads the local source CSVs and validates upstream populations.
 """
 from __future__ import annotations
 
@@ -11,6 +11,13 @@ import math
 from pathlib import Path
 
 import pandas as pd
+
+from eda_commercial import merchandise_bridge
+from eda_reporting import (
+    DEFAULT_BASELINE, DEFAULT_COMPARISON, DEFAULT_END, DEFAULT_OUTPUT_DIR,
+    DEFAULT_REFERENCE, DEFAULT_START, build_eda_report, export_eda_report,
+    validate_comparison_months,
+)
 
 
 DEFAULT_CHART_DIR = Path(__file__).resolve().parents[1] / 'reports' / 'visualizations' / 'olist'
@@ -30,21 +37,6 @@ def percent(numerator, denominator):
     if denominator < 0 or not 0 <= numerator <= denominator:
         raise ValueError('Invalid percentage counts')
     return 100 * numerator / denominator if denominator else None
-
-
-def merchandise_bridge(prior_items, prior_brl, current_items, current_brl):
-    """Break the observed change into item-count and average-value components."""
-    if prior_items <= 0 or current_items <= 0:
-        raise ValueError('Both months must have positive eligible item counts')
-    prior_average = prior_brl / prior_items
-    current_average = current_brl / current_items
-    quantity_term = (current_items - prior_items) * prior_average
-    average_value_term = current_items * (current_average - prior_average)
-    total_change = current_brl - prior_brl
-    expect(same_money(quantity_term + average_value_term, total_change), 'Merchandise bridge does not reconcile')
-    return {'item_count_term_brl': round(float(quantity_term), 2),
-            'average_item_value_term_brl': round(float(average_value_term), 2),
-            'observed_change_brl': round(float(total_change), 2)}
 
 
 def review_mix_demo():
@@ -168,10 +160,40 @@ def audit_focused_olist(folder: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--demo', action='store_true', help='Calculate route-mix effects using synthetic data')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--demo', action='store_true', help='Calculate route-mix effects using synthetic data')
+    modes.add_argument('--test', action='store_true', help='Validate report calculations without raw source files')
+    modes.add_argument('--build-report', action='store_true', help='Build the findings packet from local Olist source data')
     parser.add_argument('--chart-dir', type=Path, default=DEFAULT_CHART_DIR,
                         help='Directory containing the focused Olist visualization exports')
+    parser.add_argument('--output-dir', type=Path, default=DEFAULT_OUTPUT_DIR, help='Destination for the findings packet')
+    parser.add_argument('--start', default=DEFAULT_START, help='Included purchase date (YYYY-MM-DD)')
+    parser.add_argument('--end', default=DEFAULT_END, help='Excluded purchase date (YYYY-MM-DD)')
+    parser.add_argument('--snapshot', help='Excluded RFM cutoff date, defaults to --end')
+    parser.add_argument('--baseline-month', default=DEFAULT_BASELINE, help='Baseline purchase month (YYYY-MM)')
+    parser.add_argument('--comparison-month', default=DEFAULT_COMPARISON, help='Comparison purchase month (YYYY-MM)')
+    parser.add_argument('--reference-month', default=DEFAULT_REFERENCE, help='Independent reference purchase month (YYYY-MM)')
+    parser.add_argument('--min-state-comparisons', type=int, default=30,
+                        help='Minimum punctuality-eligible deliveries in each state and comparison month')
     args = parser.parse_args()
+    if args.test:
+        from test_eda_reporting import run_tests
+
+        run_tests()
+        return
+    if args.build_report:
+        from statistical_performance_analyzer import load_statistical_inputs
+
+        if args.min_state_comparisons < 1:
+            parser.error('--min-state-comparisons must be positive')
+        validate_comparison_months({'start': args.start, 'exclusive_end': args.end}, args.baseline_month,
+                                   args.comparison_month, args.reference_month)
+        inputs = load_statistical_inputs(args.start, args.end, args.snapshot or args.end)
+        report = build_eda_report(inputs, baseline_month=args.baseline_month, comparison_month=args.comparison_month,
+                                  reference_month=args.reference_month, min_comparisons=args.min_state_comparisons)
+        export_eda_report(report, args.output_dir)
+        print(f'Findings and supporting tables: {args.output_dir.resolve()}')
+        return
     data = review_mix_demo() if args.demo else audit_focused_olist(args.chart_dir)
     label = 'synthetic_route_mix' if args.demo else 'focused_olist_report_audit'
     print(json.dumps({label: data}, indent=2, ensure_ascii=False, allow_nan=False))

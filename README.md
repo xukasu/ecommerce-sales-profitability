@@ -25,7 +25,7 @@ Recorded merchandise and freight charges describe transactions. Estimating actua
 
 The Python analysis integrates eight Olist tables. It validates and reconciles the data, summarizes marketplace and seller activity, analyzes delivery and reviews, builds customer RFM measures and retention cohorts, and generates statistical and visual reports. The focused visualization report covers purchases from January 1, 2017 to September 1, 2018, with the end date excluded. Its calendar source coverage remains unconfirmed.
 
-The comprehensive EDA entry point audits the exported report across items, orders, sellers, and customers, reconciles the October-to-November 2017 merchandise change, and runs a synthetic route-mix analysis. The integrated findings report and subgroup sensitivity analysis are in progress. The database, scheduled pipeline, dashboards, scenario model, predictive workflows, and assistant are planned.
+The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, fulfillment, seller, and customer metrics for the focused window. It decomposes the October-to-November 2017 merchandise change and tests whether the late-delivery increase remains after holding customer-state shares at baseline levels. The metric catalog documents the source, eligibility rule, unit of analysis, and window for each published metric. The next phase is to review the metric definitions and prepare the warehouse models. The database, scheduled pipeline, dashboards, scenario model, predictive workflows, and assistant are planned.
 
 ## Repository structure
 
@@ -34,6 +34,7 @@ The comprehensive EDA entry point audits the exported report across items, order
 | [`analysis/`](analysis/) | Python entry points for data quality, integration, commercial, temporal, statistical, visualization, and comprehensive exploratory analysis. |
 | [`reports/visualizations/olist/`](reports/visualizations/olist/chart_index.md) | Focused Olist figures, chart data, coverage counts, and report index. |
 | [`reports/visualizations/synthetic/`](reports/visualizations/synthetic/chart_index.md) | Figures and expected outputs from synthetic validation fixtures. |
+| [`reports/eda/`](reports/eda/findings.md) | Integrated findings, metric catalog, source coverage, and customer-state sensitivity tables. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies. |
 | `data/raw/` | Local source CSVs. Raw inputs and generated intermediate datasets are excluded from version control. |
 
@@ -50,9 +51,11 @@ python -W error analysis/statistical_performance_analyzer.py --test
 python -W error analysis/visual_performance_analyzer.py --test
 python analysis/visual_performance_analyzer.py --demo
 python analysis/comprehensive_eda_analyzer.py
+python -W error analysis/comprehensive_eda_analyzer.py --test
+python -W error analysis/comprehensive_eda_analyzer.py --build-report
 ```
 
-The report audit reads the committed visualization exports. The visualization command without `--demo` loads the local Olist data and regenerates the focused analysis. Use `--start`, `--end`, and `--snapshot` to change the observation window, or `--output-dir` to save the results elsewhere. To run the isolated delivery sensitivity scenario, use `python analysis/statistical_performance_analyzer.py --delivery-sensitivity`.
+The default EDA command audits the visualization exports. `--build-report` validates the local Olist CSVs and writes the findings and evidence tables to `reports/eda/`. It compares October and November 2017, with March 2018 as a reference month. Use `--baseline-month`, `--comparison-month`, and `--reference-month` to change those months, `--min-state-comparisons` to change the primary support threshold, or `--output-dir` to save a separate report. Both production entry points accept `--start`, `--end`, and `--snapshot` for the analysis boundaries. To run the isolated delivery sensitivity scenario, use `python analysis/statistical_performance_analyzer.py --delivery-sensitivity`.
 
 ## Engineering conventions
 
