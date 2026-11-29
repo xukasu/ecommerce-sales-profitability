@@ -29,7 +29,9 @@ The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, f
 
 The PostgreSQL warehouse contains the validated Olist snapshot, canonical tables, SQL reporting views, and metric contracts. The transactional loader stored 99,441 orders, 112,650 items, and 103,886 payment observations in the local warehouse. [Warehouse setup](warehouse/README.md) · [Load summary](reports/warehouse/load_summary.json)
 
-The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. The next integration is the Power BI semantic model. Automated scheduling, profitability scenarios, machine learning, and the analytics assistant are planned. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
+The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. Automated scheduling, profitability scenarios, machine learning, and the analytics assistant are planned. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
+
+The local Power BI project contains Commercial, Fulfillment, Customer, and Seller Performance pages and a Model Verification page. The management decision brief synthesizes the results and proposes follow-up on fulfillment, peak-period seller capacity, customer repeat purchasing, and cost inputs. [Management decision brief](reports/management/decision_brief.md)
 
 ## Repository structure
 
@@ -40,6 +42,7 @@ The dbt layer publishes 10 analytical views in the `analytics` schema for Power 
 | [`reports/visualizations/synthetic/`](reports/visualizations/synthetic/chart_index.md) | Figures and expected outputs from synthetic validation fixtures. |
 | [`reports/eda/`](reports/eda/findings.md) | Integrated findings, metric catalog, source coverage, and customer-state sensitivity tables. |
 | [`reports/warehouse/`](reports/warehouse/load_summary.json) | Recorded warehouse row counts, exact monetary totals, and focused reconciliation results. |
+| [`reports/management/`](reports/management/decision_brief.md) | Management decisions, supporting metrics, and proposed follow-up. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`dbt/`](dbt/README.md) | Analytical models, data tests, PostgreSQL role setup, and Power BI connection guidance. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies. |
