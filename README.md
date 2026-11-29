@@ -29,9 +29,11 @@ The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, f
 
 The PostgreSQL warehouse contains the validated Olist snapshot, canonical tables, SQL reporting views, and metric contracts. The transactional loader stored 99,441 orders, 112,650 items, and 103,886 payment observations in the local warehouse. [Warehouse setup](warehouse/README.md) · [Load summary](reports/warehouse/load_summary.json)
 
-The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. Automated scheduling, profitability scenarios, machine learning, and the analytics assistant are planned. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
+The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. Profitability scenarios, machine learning, and the analytics assistant are planned. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
 
 The local Power BI project contains Commercial, Fulfillment, Customer, and Seller Performance pages and a Model Verification page. The management decision brief synthesizes the results and proposes follow-up on fulfillment, peak-period seller capacity, customer repeat purchasing, and cost inputs. [Management decision brief](reports/management/decision_brief.md)
+
+The Airflow workflow validates and reconciles the warehouse before building and testing the dbt models. It records a readiness receipt with the warehouse batch and source fingerprint after both stages succeed. [Orchestration setup and verification](orchestration/README.md)
 
 ## Repository structure
 
@@ -45,6 +47,7 @@ The local Power BI project contains Commercial, Fulfillment, Customer, and Selle
 | [`reports/management/`](reports/management/decision_brief.md) | Management decisions, supporting metrics, and proposed follow-up. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`dbt/`](dbt/README.md) | Analytical models, data tests, PostgreSQL role setup, and Power BI connection guidance. |
+| [`orchestration/`](orchestration/README.md) | Airflow Dag, workflow jobs, and run verification. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies. |
 | `data/raw/` | Local source CSVs. Raw inputs and generated intermediate datasets are excluded from version control. |
 
