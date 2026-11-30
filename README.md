@@ -2,6 +2,8 @@
 
 This project turns the public [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) into a reproducible analytics and decision support system. It covers sales, customer behavior, seller performance, delivery reliability, and customer reviews. Seller acquisition and marketing funnel data are planned inputs.
 
+The five-minute portfolio walkthrough follows the November 2017 commercial and fulfillment figures from the verified warehouse through Power BI and the cited analytics assistant. It also includes a repository-only verification command. [Portfolio walkthrough](reports/portfolio/README.md)
+
 ## Business questions
 
 - How do recorded merchandise, order volume, and product mix change across time, categories, and regions?
@@ -56,6 +58,7 @@ The 90-day repeat-purchase evaluation compares a training-prevalence baseline wi
 | [`reports/profitability/`](reports/profitability/README.md) | Marketplace contribution assumptions, scenario results, and sensitivity. |
 | [`reports/segmentation/`](reports/segmentation/README.md) | Customer segment profiles, model selection, and cross-window validation. |
 | [`reports/repeat-purchase/`](reports/repeat-purchase/README.md) | Repeat-purchase cohort audit, held-out metrics, and uncertainty. |
+| [`reports/portfolio/`](reports/portfolio/README.md) | End-to-end demo, reviewer evidence, and verification. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`dbt/`](dbt/README.md) | Analytical models, data tests, PostgreSQL role setup, and Power BI connection guidance. |
 | [`orchestration/`](orchestration/README.md) | Airflow Dag, workflow jobs, and run verification. |
