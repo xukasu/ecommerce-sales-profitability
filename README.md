@@ -41,6 +41,8 @@ The marketplace contribution model applies editable commission, refund, processi
 
 The customer segmentation pipeline fits K-means groups from delivered-purchase recency, frequency, and recorded merchandise. It scores a later window with the same model and reports agreement, movement, and profiles for both windows. [Customer segmentation and validation](reports/segmentation/README.md)
 
+The 90-day repeat-purchase evaluation compares a training-prevalence baseline with logistic regression on a later customer cohort. The average-precision interval includes zero, so ranking improvement remains inconclusive for purchase calendar and destination-state features. [Repeat-purchase evaluation](reports/repeat-purchase/README.md)
+
 ## Repository structure
 
 | Path | Contents |
@@ -53,6 +55,7 @@ The customer segmentation pipeline fits K-means groups from delivered-purchase r
 | [`reports/management/`](reports/management/decision_brief.md) | Management decisions, supporting metrics, and proposed follow-up. |
 | [`reports/profitability/`](reports/profitability/README.md) | Marketplace contribution assumptions, scenario results, and sensitivity. |
 | [`reports/segmentation/`](reports/segmentation/README.md) | Customer segment profiles, model selection, and cross-window validation. |
+| [`reports/repeat-purchase/`](reports/repeat-purchase/README.md) | Repeat-purchase cohort audit, held-out metrics, and uncertainty. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`dbt/`](dbt/README.md) | Analytical models, data tests, PostgreSQL role setup, and Power BI connection guidance. |
 | [`orchestration/`](orchestration/README.md) | Airflow Dag, workflow jobs, and run verification. |

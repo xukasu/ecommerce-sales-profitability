@@ -1,0 +1,65 @@
+{
+  "source": "analytics.fct_order_performance",
+  "observation_end_exclusive": "2018-09-01",
+  "horizon_days": 90,
+  "train_test_gap_days": 90,
+  "observed_customers": 96090,
+  "exclusions": {
+    "before_training": 5478,
+    "embargo": 18963,
+    "incomplete_followup": 17965,
+    "ambiguous_first_day": 519
+  },
+  "cohorts": [
+    {
+      "cohort": "train",
+      "window_start": "2017-04-01",
+      "window_end_exclusive": "2017-12-01",
+      "customers": 32659,
+      "repeat_customers": 463,
+      "repeat_rate": 0.014176796595119263,
+      "first_index_date": "2017-04-01",
+      "last_index_date": "2017-11-30",
+      "last_label_date": "2018-02-28",
+      "customers_without_recorded_state": 0
+    },
+    {
+      "cohort": "test",
+      "window_start": "2018-03-01",
+      "window_end_exclusive": "2018-06-03",
+      "customers": 20506,
+      "repeat_customers": 268,
+      "repeat_rate": 0.013069345557397834,
+      "first_index_date": "2018-03-01",
+      "last_index_date": "2018-06-02",
+      "last_label_date": "2018-08-31",
+      "customers_without_recorded_state": 0
+    }
+  ],
+  "ready_for_evaluation": true,
+  "evaluation": {
+    "baseline": {
+      "model": "baseline",
+      "average_precision": 0.013069345557397834,
+      "brier_score": 0.012899764211900106,
+      "predicted_mean_probability": 0.01417679659511926,
+      "top_decile_precision": 0.013069345557397834,
+      "top_decile_recall": 0.10001950648590656,
+      "top_decile_lift": 1.0
+    },
+    "logistic": {
+      "model": "logistic",
+      "average_precision": 0.013505788584777073,
+      "brier_score": 0.012904094282243024,
+      "predicted_mean_probability": 0.013577005522772441,
+      "top_decile_precision": 0.01466552638420458,
+      "top_decile_recall": 0.11223505452986414,
+      "top_decile_lift": 1.122131656845146
+    },
+    "average_precision_delta": 0.0004364430273792394,
+    "ap_delta_ci_low": -0.0007654710974492272,
+    "ap_delta_ci_high": 0.0024700246807610056,
+    "review_capacity": 2051,
+    "bootstrap_samples": 300
+  }
+}

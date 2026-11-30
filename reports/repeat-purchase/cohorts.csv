@@ -1,0 +1,3 @@
+cohort,window_start,window_end_exclusive,customers,repeat_customers,repeat_rate,first_index_date,last_index_date,last_label_date,customers_without_recorded_state
+train,2017-04-01,2017-12-01,32659,463,0.014176796595119263,2017-04-01,2017-11-30,2018-02-28,0
+test,2018-03-01,2018-06-03,20506,268,0.013069345557397834,2018-03-01,2018-06-02,2018-08-31,0
