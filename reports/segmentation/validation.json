@@ -1,0 +1,29 @@
+{
+  "source": "analytics.fct_order_performance",
+  "selected_clusters": 2,
+  "reference": {
+    "window_start": "2017-04-01",
+    "window_end_exclusive": "2018-04-01",
+    "customers_with_delivered_purchases": 57321,
+    "scored_customers": 57321,
+    "customers_excluded_for_incomplete_merchandise": 0,
+    "repeat_customer_pct_of_scored": "2.83"
+  },
+  "latest": {
+    "window_start": "2017-09-01",
+    "window_end_exclusive": "2018-09-01",
+    "customers_with_delivered_purchases": 72247,
+    "scored_customers": 72247,
+    "customers_excluded_for_incomplete_merchandise": 0,
+    "repeat_customer_pct_of_scored": "2.48"
+  },
+  "across_windows": {
+    "shared_scored_customers": 41158,
+    "reference_only_scored_customers": 16163,
+    "latest_only_scored_customers": 31089,
+    "same_segment_customers": 25456,
+    "same_segment_pct": "61.85",
+    "expected_agreement_pct_from_segment_shares": "61.94",
+    "adjusted_rand_index": -0.000872
+  }
+}

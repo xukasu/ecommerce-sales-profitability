@@ -29,7 +29,7 @@ The [comprehensive EDA report](reports/eda/findings.md) reconciles commercial, f
 
 The PostgreSQL warehouse contains the validated Olist snapshot, canonical tables, SQL reporting views, and metric contracts. The transactional loader stored 99,441 orders, 112,650 items, and 103,886 payment observations in the local warehouse. [Warehouse setup](warehouse/README.md) · [Load summary](reports/warehouse/load_summary.json)
 
-The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. Machine learning is planned. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
+The dbt layer publishes 10 analytical views in the `analytics` schema for Power BI. All 74 dbt data tests passed, including the comparison to all 11 published checkpoints for the focused window. [dbt setup and Power BI handoff](dbt/README.md) · [Verification results](reports/warehouse/dbt_verification.json)
 
 The local Power BI project contains Commercial, Fulfillment, Customer, and Seller Performance pages and a Model Verification page. The management decision brief synthesizes the results and proposes follow-up on fulfillment, peak-period seller capacity, customer repeat purchasing, and cost inputs. [Management decision brief](reports/management/decision_brief.md)
 
@@ -38,6 +38,8 @@ The Airflow workflow validates and reconciles the warehouse before building and 
 The command-line analytics assistant uses the OpenAI API and LangChain to answer questions from the metric contracts and management brief. It reads monthly merchandise and late-delivery figures from two dbt views using parameterized, read-only queries. The evaluation checks document citations, supported warehouse figures, and questions with insufficient evidence. [Assistant setup and evaluation](assistant/README.md)
 
 The marketplace contribution model applies editable commission, refund, processing, fulfillment subsidy, and support assumptions to the verified Olist monthly observations. It builds three modeled scenarios and ranks the effect of changing each assumption. [Profitability model and results](reports/profitability/README.md)
+
+The customer segmentation pipeline fits K-means groups from delivered-purchase recency, frequency, and recorded merchandise. It scores a later window with the same model and reports agreement, movement, and profiles for both windows. [Customer segmentation and validation](reports/segmentation/README.md)
 
 ## Repository structure
 
@@ -50,6 +52,7 @@ The marketplace contribution model applies editable commission, refund, processi
 | [`reports/warehouse/`](reports/warehouse/load_summary.json) | Recorded warehouse row counts, exact monetary totals, and focused reconciliation results. |
 | [`reports/management/`](reports/management/decision_brief.md) | Management decisions, supporting metrics, and proposed follow-up. |
 | [`reports/profitability/`](reports/profitability/README.md) | Marketplace contribution assumptions, scenario results, and sensitivity. |
+| [`reports/segmentation/`](reports/segmentation/README.md) | Customer segment profiles, model selection, and cross-window validation. |
 | [`warehouse/`](warehouse/README.md) | PostgreSQL migrations, metric contracts, fixture tests, and post-load reconciliation. |
 | [`dbt/`](dbt/README.md) | Analytical models, data tests, PostgreSQL role setup, and Power BI connection guidance. |
 | [`orchestration/`](orchestration/README.md) | Airflow Dag, workflow jobs, and run verification. |

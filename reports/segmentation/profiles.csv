@@ -1,0 +1,5 @@
+cohort,window_start,window_end_exclusive,segment_id,customers,customer_share_pct,median_recency_days,median_purchase_count,repeat_customer_pct,median_merchandise_brl,merchandise_share_pct
+reference,2017-04-01,2018-04-01,1,15617,27.24,35.00,1.00,3.43,88.90,26.48
+reference,2017-04-01,2018-04-01,2,41704,72.76,179.00,1.00,2.61,89.00,73.52
+latest,2017-09-01,2018-09-01,1,13866,19.19,34.00,1.00,2.78,85.00,18.83
+latest,2017-09-01,2018-09-01,2,58381,80.81,205.00,1.00,2.41,89.90,81.17
