@@ -1,0 +1,6 @@
+assumption,baseline_input,low_input,high_input,baseline_contribution_brl,low_input_delta_brl,high_input_delta_brl,largest_absolute_delta_brl
+commission_rate,0.12,0.10,0.15,652029.22,-260000.89,390001.32,390001.32
+fulfillment_subsidy_per_delivered_order_brl,4.00,2.00,6.00,652029.22,192422.00,-192422.00,192422.00
+processing_rate,0.03,0.024,0.04,652029.22,94717.24,-157862.02,157862.02
+merchandise_refund_rate,0.04,0.02,0.08,652029.22,32500.10,-65000.24,65000.24
+support_cost_per_source_order_brl,0.50,0.30,0.80,652029.22,19818.40,-29727.60,29727.60

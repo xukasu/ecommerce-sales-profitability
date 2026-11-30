@@ -1,0 +1,4 @@
+scenario,first_purchase_month,last_purchase_month,observed_months,negative_contribution_months,observed_merchandise_brl,observed_freight_brl,observed_source_orders,observed_delivered_orders,modeled_refunded_merchandise_brl,modeled_commission_revenue_brl,modeled_processing_cost_brl,modeled_fulfillment_subsidy_brl,modeled_support_cost_brl,modeled_contribution_brl,modeled_direct_variable_cost_brl,modeled_contribution_margin_pct
+adverse,2017-01,2018-08,20,17,13541712.78,2244490.79,99092,96211,1083337.02,1245837.60,631448.12,577266.00,79273.60,-42150.12,1287987.72,-3.3833
+baseline,2017-01,2018-08,20,0,13541712.78,2244490.79,99092,96211,541668.51,1560005.32,473586.10,384844.00,49546.00,652029.22,907976.10,41.7966
+favorable,2017-01,2018-08,20,0,13541712.78,2244490.79,99092,96211,270834.25,1990631.77,378868.86,192422.00,29727.60,1389613.31,601018.46,69.8077

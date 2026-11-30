@@ -1,0 +1,23 @@
+{
+  "adverse": {
+    "commission_rate": "0.10",
+    "merchandise_refund_rate": "0.08",
+    "processing_rate": "0.04",
+    "fulfillment_subsidy_per_delivered_order_brl": "6.00",
+    "support_cost_per_source_order_brl": "0.80"
+  },
+  "baseline": {
+    "commission_rate": "0.12",
+    "merchandise_refund_rate": "0.04",
+    "processing_rate": "0.03",
+    "fulfillment_subsidy_per_delivered_order_brl": "4.00",
+    "support_cost_per_source_order_brl": "0.50"
+  },
+  "favorable": {
+    "commission_rate": "0.15",
+    "merchandise_refund_rate": "0.02",
+    "processing_rate": "0.024",
+    "fulfillment_subsidy_per_delivered_order_brl": "2.00",
+    "support_cost_per_source_order_brl": "0.30"
+  }
+}
