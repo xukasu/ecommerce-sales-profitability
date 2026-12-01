@@ -1,0 +1,109 @@
+{
+  "scope": {
+    "population": "focused_dated_purchase_window",
+    "start": "2017-01-01 00:00:00",
+    "exclusive_end": "2018-09-01 00:00:00",
+    "rfm_exclusive_snapshot": "2018-09-01 00:00:00",
+    "coverage_confirmed": false,
+    "historical_item_count": 112650,
+    "selected_item_count": 112279,
+    "excluded_item_count": 371,
+    "excluded_merchandise": 49930.91999999806,
+    "undated_item_count": 0,
+    "rfm_policy": "delivered, known customer, start <= purchase < snapshot",
+    "durations_policy": "metric-specific upstream validation; delivery/reviews: delivered orders"
+  },
+  "commercial": {
+    "item_count": 112279,
+    "merchandise_brl": 13541712.780000001,
+    "observed_months": 20,
+    "verified_months": 0,
+    "peak_month": "2017-11",
+    "peak_merchandise_brl": 1010271.37,
+    "bridge": {
+      "item_count_term_brl": 417227.65,
+      "average_item_value_term_brl": -71175.71,
+      "observed_change_brl": 346051.94
+    },
+    "sellers": {
+      "seller_count": 3068,
+      "sellers_to_80_pct": 541,
+      "top_20_pct_share_pct": 82.63080336873014
+    }
+  },
+  "delivery": {
+    "delivered_orders": 96211,
+    "punctuality_eligible_orders": 96203,
+    "late_orders": 6531,
+    "usable_durations": 96203,
+    "reviewed_orders": 95568,
+    "paired_duration_review_orders": 95560,
+    "late_rate_pct": 6.788769580990198,
+    "punctuality_coverage_pct": 99.99168494247019,
+    "review_coverage_pct": 99.33167725104198,
+    "pair_coverage_pct": 99.32336219351218,
+    "median_delivery_days": 10.209988425925927,
+    "p95_delivery_days": 29.21576620370368,
+    "duration_review_pearson": -0.33460603706029124,
+    "duration_review_spearman": -0.2346707860173677
+  },
+  "customers": {
+    "eligible_customers": 93104,
+    "eligible_purchases": 96211,
+    "one_purchase_customers": 90315,
+    "repeat_customers": 2789,
+    "observed_repeat_rate_pct": 2.995574841037979
+  },
+  "comparison_months": [
+    {
+      "month": "2017-10",
+      "recorded_merchandise_brl": 664219.43,
+      "eligible_items": 5322,
+      "delivered_orders": 4478,
+      "late_orders": 187,
+      "punctuality_eligible_orders": 4478,
+      "late_rate_pct": 4.175971415810629,
+      "p90_delivery_days": 20.08619328703704
+    },
+    {
+      "month": "2017-11",
+      "recorded_merchandise_brl": 1010271.37,
+      "eligible_items": 8665,
+      "delivered_orders": 7289,
+      "late_orders": 904,
+      "punctuality_eligible_orders": 7288,
+      "late_rate_pct": 12.403951701427003,
+      "p90_delivery_days": 27.210305555555557
+    },
+    {
+      "month": "2018-03",
+      "recorded_merchandise_brl": 983213.4400000001,
+      "eligible_items": 8217,
+      "delivered_orders": 7003,
+      "late_orders": 1328,
+      "punctuality_eligible_orders": 7003,
+      "late_rate_pct": 18.963301442239043,
+      "p90_delivery_days": 32.18501388888889
+    }
+  ],
+  "observed_late_rate_change_pp": 8.227980285616374,
+  "state_mix_primary": {
+    "baseline_coverage_pct": 96.33765073693613,
+    "comparison_coverage_pct": 97.17343578485182,
+    "baseline_supported_late_rate_pct": 4.1029207232267035,
+    "comparison_supported_late_rate_pct": 12.129341993787065,
+    "comparison_at_baseline_mix_pct": 12.4961203353515,
+    "within_state_change_pp": 8.393199612124798,
+    "mix_change_pp": -0.36677834156443545,
+    "supported_observed_change_pp": 8.026421270560363,
+    "min_comparisons": 30,
+    "supported_states": 16
+  },
+  "validation": {
+    "upstream_reconciliation": true,
+    "commercial_totals": true,
+    "fulfillment_counts": true,
+    "customer_frequency": true,
+    "state_mix_decomposition": true
+  }
+}

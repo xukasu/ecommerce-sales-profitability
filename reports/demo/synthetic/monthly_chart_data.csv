@@ -1,0 +1,4 @@
+period,merchandise_value,has_dated_items,window_coverage_confirmed,verified_comparable,observed_mom_growth_pct,mom_growth_pct
+2018-01-01,100.0,True,False,False,,
+2018-02-01,,False,False,False,,
+2018-03-01,150.0,True,False,False,,

@@ -1,0 +1,4 @@
+punctuality_group,delivered_orders,usable_durations,median_days
+On time,2,2,2.5
+Late,3,3,5.0
+Unknown,1,0,
